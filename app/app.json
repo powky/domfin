@@ -63,8 +63,20 @@
       "output": "single",
       "bundler": "metro"
     },
+    "locales": {
+      "es": {
+        "ios": {
+          "NSFaceIDUsageDescription": "Domfin pide Face ID al abrirla si activas el bloqueo, para que solo tú veas tus finanzas."
+        }
+      }
+    },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "sitemap": false
+        }
+      ],
       [
         "expo-build-properties",
         {
@@ -91,6 +103,12 @@
             "image": "./assets/splash-icon.png",
             "backgroundColor": "#121110"
           }
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Domfin asks for Face ID when you open it, if you turn its lock on, so only you see your finances."
         }
       ],
       "./plugins/with-statement-sharing"
