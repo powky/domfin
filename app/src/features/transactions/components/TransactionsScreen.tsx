@@ -5,9 +5,11 @@ import { PeriodHeader, usePeriod } from '@/components/PeriodHeader';
 import { Screen } from '@/components/Screen';
 
 import { useTransactions } from '../api/useTransactions';
+import type { StatusFilter } from '../types';
 import { TransactionsCard } from './TransactionsCard';
 
-export function TransactionsScreen() {
+/** Every transaction or, with a `status`, the ones that have it: the filter starts there, and can be changed. */
+export function TransactionsScreen({ title, status }: { title?: string; status?: StatusFilter }) {
   const { t } = useTranslation();
   const { preset, range, setPreset, setRange } = usePeriod('ytd');
   const { data } = useTransactions();
@@ -18,7 +20,7 @@ export function TransactionsScreen() {
     <Screen
       header={
         <PeriodHeader
-          title={t('nav.transactions')}
+          title={title ?? t('nav.transactions')}
           range={range}
           preset={preset}
           onRangeChange={setRange}
@@ -27,7 +29,7 @@ export function TransactionsScreen() {
         />
       }
     >
-      <TransactionsCard data={data} range={range} startAdding={add === '1'} />
+      <TransactionsCard data={data} range={range} startAdding={add === '1'} startStatus={status} />
     </Screen>
   );
 }

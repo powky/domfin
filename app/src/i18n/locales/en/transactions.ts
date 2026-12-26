@@ -95,6 +95,8 @@ export const transactions = {
       renameSave: 'Save',
     },
     list: {
+      allCategorized: 'Everything has a category',
+      allCategorizedBody: 'What Domfin can’t file in this period shows up here.',
       empty: 'No transactions found',
       emptyFiltered: 'Try another search or clear the filters.',
       emptyPeriod: 'Nothing was synced for this period.',

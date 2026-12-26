@@ -7,10 +7,6 @@ export const common = {
     clearSearch: 'Borrar búsqueda',
     closeMenu: 'Cerrar menú',
     and: 'y',
-    comingSoon: {
-      title: 'Próximamente',
-      body: 'Construiremos esta sección cuando la definamos.',
-    },
     data: {
       loading: 'Cargando tus estados de cuenta…',
       offline: 'No se pudo conectar con domfin-api. ¿Está corriendo?',

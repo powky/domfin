@@ -21,6 +21,8 @@ export type TransactionListProps = {
   shownCount: number;
   totalCount: number;
   onShowMore: () => void;
+  /** Empty for a good reason: only the ones without a category were asked for. */
+  allCategorized?: boolean;
   /** Offered in the empty state when search or filters are narrowing the list. */
   onClearFilters?: () => void;
   /** The categories that fit a transaction, to pick one from its row. */
@@ -40,12 +42,23 @@ export function TransactionList({
   shownCount,
   totalCount,
   onShowMore,
+  allCategorized = false,
   onClearFilters,
   categoryOptionsFor,
   onCategorize,
 }: TransactionListProps) {
   const { t } = useTranslation();
   const phone = usePhoneLayout();
+  if (totalCount === 0 && allCategorized) {
+    return (
+      <View style={styles.empty}>
+        <Text variant="heading">{t('transactions.list.allCategorized')}</Text>
+        <Text tone="secondary" align="center">
+          {t('transactions.list.allCategorizedBody')}
+        </Text>
+      </View>
+    );
+  }
   if (totalCount === 0) {
     return (
       <View style={styles.empty}>

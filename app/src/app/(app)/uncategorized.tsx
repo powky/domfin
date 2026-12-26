@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
-import { ComingSoon } from '@/components/ComingSoon';
+import { TransactionsScreen } from '@/features/transactions';
 
 export { ErrorBoundary } from '@/features/errors';
 
 export default function UncategorizedRoute() {
   const { t } = useTranslation();
-  return <ComingSoon title={t('nav.uncategorized')} />;
+  return <TransactionsScreen title={t('nav.uncategorized')} status="uncategorized" />;
 }

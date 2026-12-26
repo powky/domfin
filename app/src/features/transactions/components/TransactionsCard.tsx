@@ -47,6 +47,8 @@ export type TransactionsCardProps = {
   range: MonthRange;
   /** Opens with the form to add one. */
   startAdding?: boolean;
+  /** Opens with only the ones in this status. */
+  startStatus?: StatusFilter;
 };
 
 /** A rule to offer after filing transfers to someone under a category. */
@@ -60,10 +62,15 @@ function sharedRecipient(transactions: readonly Transaction[]): Recipient | null
 }
 
 /** Search, filters, summary and the day-grouped list, in one card. */
-export function TransactionsCard({ data, range, startAdding = false }: TransactionsCardProps) {
+export function TransactionsCard({
+  data,
+  range,
+  startAdding = false,
+  startStatus = EMPTY_FILTERS.status,
+}: TransactionsCardProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(EMPTY_FILTERS.query);
-  const [status, setStatus] = useState<StatusFilter>(EMPTY_FILTERS.status);
+  const [status, setStatus] = useState<StatusFilter>(startStatus);
   const [dropdowns, setDropdowns] = useState(NO_DROPDOWN_FILTERS);
   const [dropdownsOpen, setDropdownsOpen] = useState(false);
   const [adding, setAdding] = useState(startAdding);
@@ -355,6 +362,7 @@ export function TransactionsCard({ data, range, startAdding = false }: Transacti
         shownCount={shown.length}
         totalCount={filtered.length}
         onShowMore={() => setPage({ key: filtersKey, count: pageCount + 1 })}
+        allCategorized={status === 'uncategorized' && query.trim() === '' && activeFilterCount === 0}
         onClearFilters={narrowed ? clearFilters : undefined}
         categoryOptionsFor={categoryOptionsFor}
         onCategorize={categorizeOne}

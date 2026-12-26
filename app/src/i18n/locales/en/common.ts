@@ -6,10 +6,6 @@ export const common = {
     closeMenu: 'Close menu',
     /** Joins the last two items of a list: "A, B and C". */
     and: 'and',
-    comingSoon: {
-      title: 'Coming soon',
-      body: 'This section will be built once we define it.',
-    },
     /** Screens that read the imported statements from domfin-api. */
     data: {
       loading: 'Loading your statements…',
