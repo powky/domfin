@@ -248,6 +248,37 @@ ayuda y al código. La versión de la app es la de `app.json`.
 
 Publicar en la App Store: [app-store.md](app-store.md).
 
+## Cuando algo falla
+
+`features/errors`: cada página dice qué pasó y qué hacer. Abajo, plegados, van
+los detalles para reportarlo (`lib/report.ts`): la versión, el sistema, el
+error y el comienzo de su pila, con los montos y los números largos del
+mensaje tapados. Solo salen de la app si el usuario los comparte o, en la web,
+los copia.
+
+- **Una pantalla**: cada ruta de `app/(app)/` exporta el `ErrorBoundary` de
+  `@/features/errors`, y la navegación se queda. `npm test` falla si a una le
+  falta.
+- **Toda la app**: `AppErrorBoundary`, en el layout raíz. Solo usa vistas de
+  React Native, el tema y los textos, porque lo roto puede ser cualquier otra
+  cosa.
+- **Una excepción fuera de lo que se dibuja** (un `onPress`, un temporizador):
+  en una release de iOS o Android llega a esa misma página, en vez de cerrar la
+  app. `lib/uncaught.ts` va antes del manejador de React Native, y
+  `<Uncaught />` la lanza otra vez al dibujar. Lo que falla antes de la primera
+  pantalla sigue hacia React Native. Al desarrollar queda LogBox.
+- **Los datos no abren**: si `GET /accounts` falla, `StoreGate` pregunta a
+  `POST /store/check` y muestra el motivo en lugar de la app. Si el problema es
+  el archivo, ofrece empezar con uno vacío (`POST /store/replace`), que deja el
+  otro apartado. Una base dañada que todavía carga las cuentas no tapa la app.
+  En la web, sin domfin-api o con una sin `/store`, queda el aviso de siempre.
+- **Un enlace a nada**: `app/+not-found.tsx`.
+
+Para verlas mientras desarrollas: `__failApp()` y `__failStore('damaged')` en la
+consola (también `newer`, `no_space`, `failed` y `engine`). Al subir React
+Native, revisa que las excepciones sigan llegando a `ErrorUtils`
+(`ReactCommon/jserrorhandler/JsErrorHandler.cpp`).
+
 ## Íconos y pantalla de carga
 
 Todos salen del logo (`LogoMark` en `src/components/brand/Logo.tsx`) con

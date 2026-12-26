@@ -60,6 +60,7 @@ Android, `client.ts` le habla al motor que la app lleva adentro
 | Cuentas, Patrimonio neto, Préstamos | `GET /accounts` (`features/accounts`, `useLiveAccounts`) |
 | Cuentas agregadas a mano | `POST /accounts`, `PUT` y `DELETE /accounts/{id}` (`features/accounts/api/manualAccounts.ts`) |
 | Bienvenida, Empieza con Domfin, Primeros pasos y los datos de ejemplo | `/demo` (`features/start`, `features/demo`) |
+| Los datos no abren | `POST /store/check` y `/store/replace` (`features/errors`) |
 | Bloqueo (Configuración) | El dispositivo: nada va a domfin-api (`features/lock`) |
 | Transacciones, Gastos, Flujo de caja, detalle de cuenta | El libro: `GET /ledger/movements` y `/ledger/categories` (`features/ledger`, `useLedger`) |
 | Lo que se agrega a mano y lo marcado como revisado u oculto (Transacciones) | `POST` y `DELETE /ledger/movements`, `PUT /ledger/marks` (`features/ledger/api/movements.ts`) |
@@ -92,7 +93,9 @@ de simularlo en la app. Sin datos para el periodo, usa `DataNotice`.
   `scripts/contrast.mjs`.
 - Montos y fechas con `src/lib/format.ts` y `src/lib/dates.ts`; nunca un
   locale fijo.
-- Rutas en `src/app/` solo componen; la lógica vive en `src/features/`.
+- Rutas en `src/app/` solo componen; la lógica vive en `src/features/`. Cada
+  una de `src/app/(app)/` exporta el `ErrorBoundary` de `@/features/errors` (un
+  test lo revisa).
 - Un banco nuevo lleva su logo en `assets/institutions/<banco>.png` (192 px,
   fondo blanco, el símbolo ocupando cerca del 80 % del círculo) y su entrada,
   con el id que le da domfin-api, en `src/features/accounts/lib/institutions.ts`.

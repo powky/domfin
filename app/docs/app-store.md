@@ -89,6 +89,9 @@ iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
 - **Sin iCloud**: con la sesión cerrada, la tarjeta lo dice en vez de fallar.
 - **Desde la computadora**: restaura un respaldo de domfin-api eligiendo sus
   archivos.
+- **Cuando algo falla**: con un `throw` temporal en un `onPress` y
+  `npx expo run:ios --configuration Release`, la app muestra su página en vez
+  de cerrarse, y *Volver a intentarlo* la abre de nuevo.
 - **Datos de ejemplo**: entra, cambia algo, comparte un PDF desde Correo (tiene
   que salir solo de los datos de ejemplo) y revisa que no quede nada.
 - **Compartir**: un PDF con contraseña, sin tenerla guardada: la pide y, al

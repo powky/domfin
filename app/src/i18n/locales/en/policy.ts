@@ -30,8 +30,8 @@ export const policy = {
         body: 'Domfin doesn’t connect to your bank, never asks for your online banking password and can’t move money. It isn’t affiliated with any bank or company whose name or logo it shows.',
       },
       diagnostics: {
-        title: 'Reports from Apple',
-        body: 'If you chose in your iPhone’s settings to share analytics with developers, Apple can pass on crash reports without your data.',
+        title: 'Crash reports',
+        body: 'If something fails, Domfin shows you the technical details and doesn’t send them: you share them, if you want. Apart from that, if you chose in your iPhone’s settings to share analytics with developers, Apple can pass on crash reports without your data.',
       },
       control: {
         title: 'How to erase your data',

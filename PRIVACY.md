@@ -44,10 +44,12 @@ Domfin no se conecta con tu banco, nunca te pide la contraseña de tu banca en
 línea y no puede mover dinero. No está afiliada a ningún banco ni empresa cuyo
 nombre o logo muestra.
 
-## Reportes de Apple
+## Reportes de fallos
 
-Si en los ajustes de tu iPhone elegiste compartir análisis con los
-desarrolladores, Apple puede pasar reportes de fallos, sin tus datos.
+Si algo falla, Domfin te muestra los detalles técnicos y no los envía: los
+compartes tú, si quieres. Aparte, si en los ajustes de tu iPhone elegiste
+compartir análisis con los desarrolladores, Apple puede pasar reportes de
+fallos, sin tus datos.
 
 ## Cómo borrar tus datos
 
@@ -115,10 +117,12 @@ Domfin doesn’t connect to your bank, never asks for your online banking
 password and can’t move money. It isn’t affiliated with any bank or company
 whose name or logo it shows.
 
-## Reports from Apple
+## Crash reports
 
-If you chose in your iPhone’s settings to share analytics with developers,
-Apple can pass on crash reports without your data.
+If something fails, Domfin shows you the technical details and doesn’t send
+them: you share them, if you want. Apart from that, if you chose in your
+iPhone’s settings to share analytics with developers, Apple can pass on crash
+reports without your data.
 
 ## How to erase your data
 

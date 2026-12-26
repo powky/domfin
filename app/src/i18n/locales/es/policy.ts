@@ -32,8 +32,8 @@ export const policy = {
         body: 'Domfin no se conecta con tu banco, nunca te pide la contraseña de tu banca en línea y no puede mover dinero. No está afiliada a ningún banco ni empresa cuyo nombre o logo muestra.',
       },
       diagnostics: {
-        title: 'Reportes de Apple',
-        body: 'Si en los ajustes de tu iPhone elegiste compartir análisis con los desarrolladores, Apple puede pasar reportes de fallos, sin tus datos.',
+        title: 'Reportes de fallos',
+        body: 'Si algo falla, Domfin te muestra los detalles técnicos y no los envía: los compartes tú, si quieres. Aparte, si en los ajustes de tu iPhone elegiste compartir análisis con los desarrolladores, Apple puede pasar reportes de fallos, sin tus datos.',
       },
       control: {
         title: 'Cómo borrar tus datos',
