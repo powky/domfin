@@ -5,7 +5,7 @@ import { AppState, Platform } from 'react-native';
 
 import { i18n } from '@/i18n';
 
-import { setPrompting } from '../../../../modules/domfin-engine';
+import { deviceClock, setPrompting } from '../../../../modules/domfin-engine';
 import {
   answered,
   asked,
@@ -63,9 +63,16 @@ let errands = 0;
 
 if (canLock) {
   AppState.addEventListener('change', (state) => {
-    if (state === 'background') set(left(lock, Date.now(), errands > 0));
-    else if (state === 'active') set(returned(lock, Date.now()));
+    // Android's own prompt can take the app off the screen: that's an errand too.
+    if (state === 'background') leave(errands > 0 || (lock.asking && Platform.OS === 'android'));
+    else if (state === 'active') set(returned(lock, deviceClock().now));
   });
+}
+
+/** Counts from when the device saw the app leave: word of it may only get here once it's back. */
+function leave(errand: boolean) {
+  const clock = deviceClock();
+  set(left(lock, clock.left ?? clock.now, errand));
 }
 
 /**
@@ -113,12 +120,16 @@ async function prompt(reason: string): Promise<Answer> {
   }
 }
 
+/** Which prompt is the last one: the answer of one given up on doesn't count. */
+let turn = 0;
+
 /**
  * Asks whether it's them and takes the answer to the lock. A device left
  * without a passcode has nothing to ask for, and nobody took it off without
  * typing it: Domfin doesn't lock them out of their own data.
  */
 async function ask(reason: string): Promise<Answer> {
+  const mine = ++turn;
   // From here on it counts as asking, so nothing asks twice.
   set(asked(lock));
   let answer: Answer = 'theirs';
@@ -127,30 +138,52 @@ async function ask(reason: string): Promise<Answer> {
     answer = await prompt(reason);
     setPrompting(false);
   }
-  set(answered(lock, answer === 'theirs', answer === 'interrupted' && AppState.currentState !== 'active'));
-  catchUp();
+  if (mine !== turn) return 'cancelled';
+  const theirs = answer === 'theirs';
+  set(answered(lock, theirs, answer === 'interrupted' && AppState.currentState !== 'active'));
+  // An answer that finds the app away gets an errand's time to come back: if
+  // it's the system's prompt that hides it, locking again would never end.
+  catchUp(true);
   return answer;
 }
 
-/**
- * They may have left while an answer or a change was on its way, when leaving
- * didn't count. It counts now, with an errand's time to come back: Android's
- * own prompt can still have the app behind it.
- */
-function catchUp() {
-  if (AppState.currentState === 'background') set(left(lock, Date.now(), true));
+/** They may have left while they were locked out, or while a change was being saved, when it didn't count: it does now. */
+function catchUp(errand: boolean) {
+  if (!lock.locked && AppState.currentState === 'background') leave(errand);
 }
 
-/** Asks for whoever's locked out to come in. Answers false when something went wrong, and not just a change of mind. */
-export async function unlock(): Promise<boolean> {
-  if (!lock.locked || lock.asking) return true;
+/**
+ * Asks for whoever's locked out to come in. Answers false when something went
+ * wrong, and not just a change of mind. `again` gives up on a prompt that
+ * never showed: Android loses the one asked for just as the app leaves.
+ */
+export async function unlock(again = false): Promise<boolean> {
+  if (!lock.locked) return true;
+  if (lock.asking) {
+    if (!again) return true;
+    turn++;
+    await import('expo-local-authentication')
+      .then((auth) => auth.cancelAuthenticate())
+      .catch(() => undefined); // only Android can
+  }
   return (await ask(i18n.t('lock.reason'))) !== 'failed';
+}
+
+/**
+ * Whether it's the device's owner, lock or no lock, for what an open phone
+ * isn't enough: the key in the keychain, and the backups it opens. Without
+ * it, deleting Domfin and installing it again would get around the lock.
+ */
+export async function confirmOwner(): Promise<boolean> {
+  if (!canLock) return true;
+  if (lock.asking) return false;
+  return (await ask(i18n.t('lock.confirm'))) === 'theirs';
 }
 
 /** Turns the lock on or off, once they prove it's them. Answers whether it did. */
 export async function setLockOn(on: boolean): Promise<Answer> {
-  if (lock.asking) return 'cancelled';
   if (on && (await readMethod().catch(() => 'none')) === 'none') return 'failed';
+  if (lock.asking) return 'cancelled';
   const answer = await ask(on ? i18n.t('lock.card.confirmOn') : i18n.t('lock.card.confirmOff'));
   if (answer === 'theirs') await save({ on, delay: lock.delay });
   return answer;
@@ -162,7 +195,7 @@ export const setLockDelay = (delay: LockDelay) => save({ on: lock.on, delay });
 async function save(settings: LockSettings) {
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
   set(changed(lock, settings));
-  catchUp();
+  catchUp(false);
 }
 
 /** The lock, and whether what's on screen is covered by it. */

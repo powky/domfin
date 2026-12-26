@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { Button, Card, Checkbox, Text } from '@/components/ui';
+import { confirmOwner } from '@/features/lock';
 
 import { useBackup } from '../api/backup';
 import { hasCloud, onPhone, turnOnCloudBackups, useBackupKey } from '../api/cloud';
@@ -87,12 +88,14 @@ export function BackupCard() {
         void backup.refresh();
       });
   };
-  // The first thing to see is the key: without the keychain, it's the only way back.
+  // The first thing to see is the key: without the keychain, it's the only way
+  // back. It opens every backup, so an open phone isn't enough to see it.
   const cloudOn = async () => {
     const [key] = await Promise.all([phoneKey.refresh(), backup.refresh()]);
     done({ kind: 'enabled' });
-    if (key) setMode('key');
+    if (key && (await confirmOwner())) setMode('key');
   };
+  const seeKey = () => void confirmOwner().then((theirs) => theirs && open('key'));
 
   let body: ReactNode;
   if (mode === 'key' && phoneKey.key) {
@@ -163,7 +166,7 @@ export function BackupCard() {
       <Overview
         status={backup.backup}
         busy={busy}
-        onKey={phoneKey.key ? () => open('key') : undefined}
+        onKey={phoneKey.key ? seeKey : undefined}
         onRun={run}
         onRestore={() => open('restore')}
         onPassword={() => open('password')}

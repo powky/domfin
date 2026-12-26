@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { Card, Checkbox, Select, Text } from '@/components/ui';
@@ -8,12 +8,20 @@ import { Card, Checkbox, Select, Text } from '@/components/ui';
 import { setLockDelay, setLockOn, useLock, useLockMethod } from '../api/lock';
 import { LOCK_DELAYS } from '../lib/lock';
 
+/** Android 12 and earlier can't hide the app switcher's picture without taking screenshots away too. */
+const COVERS_SWITCHER = Platform.OS === 'ios' || Number(Platform.Version) >= 33;
+
 /** Asking for Face ID (or what the device has) to open Domfin, and how soon after leaving it. Only on phones. */
 export function LockCard() {
   const { t } = useTranslation();
   const { on, delay } = useLock();
   const method = useLockMethod();
   const [failed, setFailed] = useState(false);
+
+  const notes = [
+    ...(on && method !== 'passcode' ? [t('lock.card.fallback')] : []),
+    ...(COVERS_SWITCHER ? [t('lock.card.cover')] : []),
+  ];
 
   // One that was on stays reachable, to turn it off.
   const available = method !== null && (method !== 'none' || on);
@@ -58,9 +66,11 @@ export function LockCard() {
       ) : null}
       {method === 'none' ? <Text tone="accent">{t('lock.card.noPasscode')}</Text> : null}
       {failed ? <Text tone="accent">{t('lock.card.failed')}</Text> : null}
-      <Text variant="caption" tone="tertiary">
-        {on && method !== 'passcode' ? `${t('lock.card.fallback')} ${t('lock.card.cover')}` : t('lock.card.cover')}
-      </Text>
+      {notes.length > 0 ? (
+        <Text variant="caption" tone="tertiary">
+          {notes.join(' ')}
+        </Text>
+      ) : null}
     </Card>
   );
 }

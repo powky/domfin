@@ -8,7 +8,11 @@ type DomfinEngineModule = {
   start(): Promise<{ port: number; token: string }>;
   /** Only on iOS: whether the system's own prompt is over the app (see setPrompting). */
   setPrompting?(prompting: boolean): void;
+  /** See deviceClock. */
+  clock?(): DeviceClock;
 } & Partial<CloudModule>;
+
+type DeviceClock = { now: number; left: number | null };
 
 /**
  * Only on iOS: Domfin's own folder in iCloud Drive, where the engine leaves
@@ -36,6 +40,14 @@ export const DomfinCloud: CloudModule | null =
   DomfinEngine?.refreshCloud && DomfinEngine.findBackups && DomfinEngine.readBackupKeys && DomfinEngine.saveBackupKey
     ? (DomfinEngine as DomfinEngineModule & CloudModule)
     : null;
+
+/**
+ * Milliseconds on a clock that nobody can set and that goes on while the
+ * phone sleeps, and when the app last left the screen by it: setting the
+ * phone's own clock back doesn't fool the lock. That one, in a build made
+ * before this.
+ */
+export const deviceClock = (): DeviceClock => DomfinEngine?.clock?.() ?? { now: Date.now(), left: null };
 
 /**
  * Around the system's prompt for Face ID. iOS covers Domfin whenever it's out

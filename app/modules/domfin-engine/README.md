@@ -109,6 +109,10 @@ Falta para no depender de la API:
 - Si la base no abre, el motor arranca igual, y `/store` le dice a la app por
   qué y le deja intentarlo otra vez o empezar una vacía sin borrar la anterior
   (ver [endpoints.md](../../../api/docs/endpoints.md#store)).
+- Del bloqueo de la app, el módulo pone lo que JavaScript no puede:
+  `ios/PrivacyCover.swift` tapa la app cuando no está al frente
+  (`setPrompting` avisa que lo que hay encima es Face ID), y `clock` da un
+  reloj que nadie puede atrasar y cuándo salió la app por última vez.
 - `src/services/api/client.ts` usa ese puerto cuando la app trae el módulo.
 - Con el módulo, los textos que hablan de domfin-api o de la computadora
   cambian por los de `src/i18n/locales/<idioma>/phone.ts`.

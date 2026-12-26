@@ -24,7 +24,10 @@ function Gate({ children }: { children: ReactNode }) {
   return (
     <>
       {entered ? (
+        // Never flattened: Android would take everything inside out and in
+        // again as it hides, and an open menu would come back over the lock.
         <View
+          collapsable={false}
           style={[styles.app, covered && styles.hidden]}
           accessibilityElementsHidden={covered}
           importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}

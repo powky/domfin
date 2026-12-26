@@ -7,6 +7,7 @@ export const lock = {
     unlock: 'Desbloquear',
     unlockWith: 'Desbloquear con {{method}}',
     reason: 'Desbloquea Domfin para ver tus finanzas.',
+    confirm: 'Confirma que eres tú para usar la clave de tus respaldos.',
     cancel: 'Cancelar',
     failed: 'No se pudo comprobar que eres tú. Vuelve a intentarlo.',
     methods: {

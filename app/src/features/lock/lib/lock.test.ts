@@ -74,6 +74,13 @@ describe('the lock', () => {
     assert.ok(!answered(asking, true, true).ask, 'not once they’re in');
   });
 
+  it('locks when they leave with a prompt from Settings up, whatever becomes of it', () => {
+    const away = left(asked(inside(0)), NOW);
+    assert.ok(away.locked);
+    assert.ok(returned(answered(away, false), NOW + 1).locked, 'it was taken down');
+    assert.ok(returned(away, NOW + 1).locked, 'nobody answered it');
+  });
+
   it('gives an errand of its own time to come back', () => {
     const away = left(inside(0), NOW, true);
     assert.ok(covered(away) && !away.locked);

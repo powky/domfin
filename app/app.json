@@ -24,7 +24,8 @@
             "NSUbiquitousContainerIsDocumentScopePublic": true,
             "NSUbiquitousContainerSupportedFolderLevels": "Any"
           }
-        }
+        },
+        "RCTAsyncStorageExcludeFromBackup": false
       },
       "privacyManifests": {
         "NSPrivacyTracking": false,

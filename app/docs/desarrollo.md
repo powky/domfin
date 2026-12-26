@@ -212,9 +212,16 @@ responde a quien manda el secreto que genera al arrancar
   sigue montada (nadie pierde lo que escribía) pero invisible, tapada por
   `LockScreen`, que se ve igual que la pantalla de carga. Cuándo se bloquea y
   cuándo pregunta está en `lib/lock.ts`, sin React Native y con pruebas. Un
-  teléfono al que le quitaron el código no deja a nadie afuera. En Android, lo
-  que sale de la app para volver (el selector de archivos) va dentro de
-  `runErrand`, para que no la bloquee.
+  teléfono al que le quitaron el código no deja a nadie afuera. El tiempo
+  fuera se cuenta con el reloj del dispositivo que nadie puede cambiar
+  (`deviceClock`), no con la hora. En Android, lo que sale de la app para
+  volver (el selector de archivos) va dentro de `runErrand`, para que no la
+  bloquee.
+- La clave de los respaldos vive en el llavero, que sobrevive a borrar la app:
+  usarla para restaurar, o verla, pasa por `confirmOwner` (Face ID o el
+  código), con el bloqueo puesto o no. Si no, bastaría con borrar Domfin e
+  instalarla otra vez para saltárselo. Lo que abra algo con esa clave va
+  detrás de lo mismo.
 - Con o sin bloqueo, los montos no se ven en el selector de apps. En el iPhone
   los tapa una ventana nativa con la pantalla de carga
   (`modules/domfin-engine/ios/PrivacyCover.swift`) cada vez que la app deja de

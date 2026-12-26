@@ -6,6 +6,8 @@ export const lock = {
     unlockWith: 'Unlock with {{method}}',
     /** Shown by the system, next to its prompt. */
     reason: 'Unlock Domfin to see your finances.',
+    /** Before showing or using the key to the backups. */
+    confirm: 'Confirm it’s you to use the key to your backups.',
     cancel: 'Cancel',
     failed: 'Couldn’t check that it’s you. Try again.',
     /** What the device asks for: "Ask for Face ID to open Domfin". */

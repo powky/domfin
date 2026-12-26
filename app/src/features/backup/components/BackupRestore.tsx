@@ -5,6 +5,7 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Button, SegmentedControl, Text, TextField } from '@/components/ui';
 import { Field } from '@/features/ledger';
+import { confirmOwner } from '@/features/lock';
 
 import { listBackups, pickBackup, restoreBackup, useBackupPlaces } from '../api/backup';
 import { hasCloud, onPhone, openWithKeychain, useHasBackupKeys } from '../api/cloud';
@@ -95,15 +96,16 @@ export function BackupRestore({
     if (!ready || !backup) return;
     setBusy(true);
     const restore = (by: Unlock) => restoreBackup(folder, backup, by, { ours });
-    const restoring = byKeychain
-      ? openWithKeychain(restore).then((opened) => {
-          if (opened) return true;
-          // Made with another key: the user has to give it.
-          setKeysFailed(true);
-          setError('wrong_key');
-          return false;
-        })
-      : restore(unlock as Unlock).then(() => true);
+    // Nobody typed anything to open it with: it takes more than an open phone.
+    const withKeychain = async () => {
+      if (!(await confirmOwner())) return false;
+      if (await openWithKeychain(restore)) return true;
+      // Made with another key: the user has to give it.
+      setKeysFailed(true);
+      setError('wrong_key');
+      return false;
+    };
+    const restoring = byKeychain ? withKeychain() : restore(unlock as Unlock).then(() => true);
     restoring
       .then((restored) => (restored ? onRestored() : setBusy(false)))
       .catch((reason) => {

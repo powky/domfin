@@ -1,10 +1,15 @@
 import DomfinEngine
 import ExpoModulesCore
 import UIKit
+import os
 
 // Runs Domfin's engine (api/mobile, built with gomobile) inside the app:
 // the same API as domfin-api, on a port of 127.0.0.1.
 public class DomfinEngineModule: Module {
+  /// When the app last left the screen, by `uptime`. Written on the main
+  /// thread and read on JavaScript's.
+  private let leftAt = OSAllocatedUnfairLock<Double?>(initialState: nil)
+
   public func definition() -> ModuleDefinition {
     Name("DomfinEngine")
 
@@ -16,6 +21,11 @@ public class DomfinEngineModule: Module {
     // Whether the system's prompt for Face ID is over the app.
     Function("setPrompting") { (prompting: Bool) in
       DispatchQueue.main.async { PrivacyCover.shared.prompting = prompting }
+    }
+
+    // For the lock, which counts how long the app was away.
+    Function("clock") { () -> [String: Any] in
+      ["now": uptime, "left": self.leftAt.withLock { $0 } as Any]
     }
 
     // Starts the engine, with its database in Application Support/Domfin,
@@ -61,6 +71,7 @@ public class DomfinEngineModule: Module {
     // iOS may stop the app seconds after it leaves the screen: the backup
     // that's due happens now, in the time iOS gives to finish something.
     OnAppEntersBackground {
+      self.leftAt.withLock { $0 = uptime }
       let application = UIApplication.shared
       var task = UIBackgroundTaskIdentifier.invalid
       let end = {
@@ -76,6 +87,12 @@ public class DomfinEngineModule: Module {
       }
     }
   }
+}
+
+/// Milliseconds on a clock that nobody can set, unlike the phone's, and that
+/// goes on while it sleeps.
+private var uptime: Double {
+  Double(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000
 }
 
 /// Tells the engine where the folder in iCloud is, and whether there's one.

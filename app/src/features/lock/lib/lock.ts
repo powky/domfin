@@ -39,9 +39,10 @@ export const opened = ({ on, delay }: LockSettings): Lock => ({
 
 /** The app left the screen. */
 export function left(lock: Lock, now: number, errand = false): Lock {
-  // The system's prompt can itself take the app off the screen (Android's
-  // PIN): leaving because of it isn't leaving.
-  if (!lock.on || lock.asking || lock.away) return lock;
+  if (!lock.on || lock.away) return lock;
+  // Locked and asking there's nothing more to lock, and it may be the system's
+  // own prompt that took the app off the screen (Android's PIN).
+  if (lock.locked && lock.asking) return lock;
   const locked = lock.locked || (lock.delay === 0 && !errand);
   return { ...lock, locked, ask: locked, away: { since: now, errand } };
 }

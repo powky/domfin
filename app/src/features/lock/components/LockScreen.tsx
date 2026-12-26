@@ -21,13 +21,14 @@ export function LockScreen({ locked }: { locked: boolean }) {
   const front = useInFront();
   const method = useLockMethod();
   const [failed, setFailed] = useState(false);
+  const lost = useLost(locked && asking && front);
 
   // The keyboard would stay over the cover.
   useEffect(() => Keyboard.dismiss(), []);
 
   const open = () => {
     setFailed(false);
-    void unlock().then((fine) => setFailed(!fine));
+    void unlock(lost).then((fine) => setFailed(!fine));
   };
   useEffect(() => {
     if (locked && ask && front) void unlock().then((fine) => setFailed(!fine));
@@ -39,7 +40,7 @@ export function LockScreen({ locked }: { locked: boolean }) {
       <View style={styles.logo} pointerEvents="none">
         <LogoMark size={LAUNCH_LOGO} />
       </View>
-      {locked && !ask && !asking ? (
+      {locked && ((!ask && !asking) || lost) ? (
         <View style={styles.actions}>
           <Text variant="heading" align="center" accessibilityRole="header">
             {t('lock.title')}
@@ -60,6 +61,22 @@ export function LockScreen({ locked }: { locked: boolean }) {
     </View>
   );
 }
+
+/** Whether it's been asking for a while with the app still in front: the prompt never showed. */
+function useLost(waiting: boolean) {
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setLost(true), LOST_AFTER);
+    return () => {
+      clearTimeout(timer);
+      setLost(false);
+    };
+  }, [waiting]);
+  return lost;
+}
+
+const LOST_AFTER = 3000;
 
 /** The logo's side on the launch screen: the image is 200 wide (app.json) and the logo takes 32 of its 60 units (scripts/icons.sh). */
 const LAUNCH_LOGO = (200 * 32) / 60;

@@ -73,8 +73,9 @@ iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
 - **Bloqueo**: actívalo en *Configuración → Bloqueo*. Cierra la app y ábrela:
   pide Face ID sobre el logo y no se ve ningún monto antes. Cancela: queda el
   botón. Sal a otra app y vuelve. Falla Face ID a propósito: tiene que ofrecer
-  el código. Con *Después de 1 minuto*, volver antes no pide nada. Prueba
-  también con un menú abierto (el de un filtro) y con el teclado arriba.
+  el código. Con *Después de 1 minuto*, volver antes no pide nada y volver a
+  los 2 minutos sí. Prueba también con un menú abierto (el de un filtro), con
+  el selector de archivos y con el teclado arriba.
 - **Tapa**: con y sin bloqueo, abre el selector de apps y baja el Centro de
   control desde Flujo de caja: sale el logo, nunca los montos.
 - **Contraseña de los PDF**: guárdala, borra la app e instálala de nuevo:
@@ -83,7 +84,8 @@ iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
   → iCloud Drive* aparece la carpeta *Domfin* con un respaldo. Agrega un
   movimiento, sal de la app y mira que llegue otro.
 - **iPhone nuevo**: borra la app e instálala de nuevo. *Empieza con Domfin*
-  tiene que encontrar el respaldo y restaurarlo sin pedir nada.
+  tiene que encontrar el respaldo y restaurarlo sin que escribas nada: solo
+  pide Face ID, aunque el bloqueo esté apagado.
 - **Sin iCloud**: con la sesión cerrada, la tarjeta lo dice en vez de fallar.
 - **Desde la computadora**: restaura un respaldo de domfin-api eligiendo sus
   archivos.
