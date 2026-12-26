@@ -50,8 +50,6 @@ export function progressOf(entries: readonly QueuedStatement[]) {
 
 /** What a share sheet hands over for a file: expo-sharing's resolved payload. */
 export type SharedPayload = {
-  /** What the other app shared: on Android its `content://` URI. */
-  value: string;
   /** Domfin's copy of the file. */
   contentUri: string | null;
   contentMimeType: string | null;
@@ -60,30 +58,18 @@ export type SharedPayload = {
 };
 
 /**
- * The PDFs and zips among what another app shared, each once. expo-sharing
- * copies each file into a folder under its own name, so two PDFs with the
- * same name (two statements both called "estado.pdf") leave a single copy.
- * On Android those are read from what the other app shared instead; on iOS
- * the copy is all there is, and only the last one arrives.
+ * The PDFs and zips among what another app shared, each once: two with the
+ * same name (two statements both called "estado.pdf") come as two copies.
  */
 export function sharedStatements(payloads: readonly SharedPayload[]): StatementFile[] {
-  const pdfs = payloads.filter((payload): payload is SharedPayload & { contentUri: string } =>
-    Boolean(payload.contentUri && (isPdf(payload) || isSharedZip(payload))),
-  );
-  const copies = new Map<string, number>();
-  for (const payload of pdfs) copies.set(payload.contentUri, (copies.get(payload.contentUri) ?? 0) + 1);
-
-  const seen = new Set<string>();
-  const files: StatementFile[] = [];
-  for (const payload of pdfs) {
-    const shared = (copies.get(payload.contentUri) ?? 0) > 1 && payload.value.startsWith('content://');
-    const uri = shared ? payload.value : payload.contentUri;
-    if (seen.has(uri)) continue;
-    seen.add(uri);
+  const files = new Map<string, StatementFile>();
+  for (const payload of payloads) {
+    const uri = payload.contentUri;
     const zip = isSharedZip(payload);
-    files.push({ uri, name: payload.originalName || nameOf(uri), type: zip ? 'application/zip' : 'application/pdf' });
+    if (!uri || !(zip || isPdf(payload))) continue;
+    files.set(uri, { uri, name: payload.originalName || nameOf(uri), type: zip ? 'application/zip' : 'application/pdf' });
   }
-  return files;
+  return [...files.values()];
 }
 
 function isPdf(payload: SharedPayload) {

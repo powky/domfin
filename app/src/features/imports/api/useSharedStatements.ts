@@ -1,10 +1,9 @@
-import { requireOptionalNativeModule } from 'expo';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 
-import { sharedStatements, type StatementFile } from '../lib/queue';
 import { importStatements } from './importQueue';
+import { takeShared } from './shared';
 
 /**
  * Imports the PDFs another app shares with Domfin (Mail, Files, WhatsApp,
@@ -47,20 +46,4 @@ export function useSharedStatements() {
       link.remove();
     };
   }, []);
-}
-
-/** The PDFs shared with the app since it last looked; it forgets them once taken. */
-async function takeShared(): Promise<StatementFile[]> {
-  // A build made before sharing was added lacks the module, and has nothing to take.
-  if (!requireOptionalNativeModule('ExpoSharing')) return [];
-  try {
-    const sharing = await import('expo-sharing');
-    if (sharing.getSharedPayloads().length === 0) return [];
-    const payloads = await sharing.getResolvedSharedPayloadsAsync();
-    sharing.clearSharedPayloads();
-    return sharedStatements(payloads);
-  } catch {
-    // What couldn't be read: a build without the share extension's app group, a file already gone.
-    return [];
-  }
 }

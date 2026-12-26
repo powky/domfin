@@ -10,6 +10,7 @@ import { importErrorOf } from '../lib/errors';
 import { statementForm } from '../lib/form';
 import { canRetry, type QueuedStatement, type StatementFile, type StatementSource } from '../lib/queue';
 import type { ImportResult } from '../types';
+import { settleShared } from './shared';
 
 export type ImportQueue = {
   /** The files of the last import, PDFs or zips, in the order they came. */
@@ -103,6 +104,7 @@ async function run() {
     }
   }
   update({ running: false });
+  void settleShared(queue.entries.some((entry) => entry.source === 'share' && canRetry(entry)));
   // New statements bring accounts, balances, movements and payments to what you own.
   if (saved) void Promise.all([refreshLiveAccounts(), refreshLedger(), refreshAssets(), refreshPayslips()]);
 }
