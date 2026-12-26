@@ -46,6 +46,11 @@ export const errors = {
         failed: 'No se pudo empezar de nuevo. Vuelve a intentarlo.',
       },
     },
+    notFound: {
+      title: 'Esta página no existe',
+      body: 'El enlace puede tener un error o ser de otra versión de Domfin.',
+      home: 'Ir al inicio',
+    },
     details: {
       title: 'Detalles para reportarlo',
       about: 'La versión de Domfin, tu sistema y qué falló, sin tus montos ni tus cuentas. Domfin no los envía a ningún lado: tú eliges a quién dárselos.',

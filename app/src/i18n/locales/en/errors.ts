@@ -49,6 +49,11 @@ export const errors = {
         failed: 'Couldn’t start over. Try again.',
       },
     },
+    notFound: {
+      title: 'This page doesn’t exist',
+      body: 'The link may have a mistake, or be from another version of Domfin.',
+      home: 'Go to the start',
+    },
     details: {
       title: 'Details to report it',
       about: 'The version of Domfin, your system and what failed, without your amounts or accounts. Domfin doesn’t send them anywhere: you choose who gets them.',
