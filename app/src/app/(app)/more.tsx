@@ -5,6 +5,8 @@ import { Screen } from '@/components/Screen';
 import { MoreMenu } from '@/components/navigation';
 import { UpdateNotice } from '@/features/updates';
 
+export { ErrorBoundary } from '@/features/errors';
+
 export default function MoreRoute() {
   const { t } = useTranslation();
   return (

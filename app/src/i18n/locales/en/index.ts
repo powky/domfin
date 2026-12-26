@@ -6,6 +6,7 @@ import { cashFlow } from './cashFlow';
 import { classification } from './classification';
 import { common } from './common';
 import { currency } from './currency';
+import { errors } from './errors';
 import { imports } from './imports';
 import { loans } from './loans';
 import { lock } from './lock';
@@ -41,6 +42,7 @@ export const en = {
   ...start,
   ...lock,
   ...policy,
+  ...errors,
 } as const;
 
 export type Dictionary = typeof en;

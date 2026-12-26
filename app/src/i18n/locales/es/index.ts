@@ -8,6 +8,7 @@ import { cashFlow } from './cashFlow';
 import { classification } from './classification';
 import { common } from './common';
 import { currency } from './currency';
+import { errors } from './errors';
 import { imports } from './imports';
 import { loans } from './loans';
 import { lock } from './lock';
@@ -43,4 +44,5 @@ export const es = {
   ...start,
   ...lock,
   ...policy,
+  ...errors,
 } satisfies Translation<Dictionary>;

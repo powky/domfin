@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { CashFlowScreen } from '@/features/cash-flow';
 import { FirstSteps } from '@/features/start';
 
+export { ErrorBoundary } from '@/features/errors';
+
 export default function CashFlowRoute() {
   const { t } = useTranslation();
   return (

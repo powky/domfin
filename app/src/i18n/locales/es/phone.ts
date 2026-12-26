@@ -120,4 +120,7 @@ export const phone = {
       newer_version: 'Ese respaldo viene de un Domfin más nuevo. Actualiza la app primero.',
     },
   },
+  errors: {
+    again: 'Volvió a fallar. Cierra la app y vuelve a abrirla; si sigue igual, repórtalo con los detalles de abajo.',
+  },
 } satisfies Translation<typeof en>;

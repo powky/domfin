@@ -127,4 +127,7 @@ export const phone = {
       newer_version: 'That backup comes from a newer Domfin. Update the app first.',
     },
   },
+  errors: {
+    again: 'It failed again. Close the app and open it again; if it keeps happening, report it with the details below.',
+  },
 } satisfies Overrides<Dictionary>;
