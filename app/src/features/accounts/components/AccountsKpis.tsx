@@ -40,7 +40,7 @@ export function AccountsKpis({ overview }: { overview: AccountsOverview }) {
       <StatCard
         label={t('accounts.kpis.lastStatement')}
         value={latestStatement ? formatShortDate(latestStatement) : '—'}
-        caption={t('accounts.kpis.importedFrom', { institutions })}
+        caption={latestStatement ? t('accounts.kpis.importedFrom', { institutions }) : t('accounts.kpis.noStatements')}
       />
     </View>
   );

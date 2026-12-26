@@ -1,5 +1,6 @@
 export { AccountsScreen } from './components/AccountsScreen';
 export { AccountDetailScreen } from './components/AccountDetailScreen';
+export { AccountFormScreen } from './components/AccountFormScreen';
 export { AssetFormScreen } from './components/AssetFormScreen';
 export { PossessionsScreen } from './components/PossessionsScreen';
 export { InstitutionAvatar } from './components/InstitutionAvatar';

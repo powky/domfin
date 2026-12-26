@@ -36,6 +36,11 @@ export const phone = {
     live: {
       offline: "Couldn't load your data. Close the app and open it again.",
     },
+    form: {
+      messages: {
+        failed: 'Couldn’t save it. Try again.',
+      },
+    },
   },
   loans: {
     plan: {

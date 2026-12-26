@@ -38,7 +38,8 @@ function groupByInstitution(items: AccountSummary[]): AccountGroup[] {
       label: name,
       accounts: members.sort(byBalance),
       total: total(members),
-      institution: members[0].institution,
+      // One with statements says when the latest was; those added by hand don't.
+      institution: (members.find((member) => !member.manual) ?? members[0]).institution,
     }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }

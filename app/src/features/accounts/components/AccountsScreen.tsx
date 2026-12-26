@@ -47,7 +47,10 @@ export function AccountsScreen() {
           {status === 'offline' ? <OfflineNotice /> : null}
           <AccountsKpis overview={overview} />
           <AccountListCard overview={overview} />
-          <View style={styles.action}>
+          <View style={styles.actions}>
+            <Link href="/accounts/new" asChild>
+              <Button icon={Plus} label={t('accounts.form.newButton')} />
+            </Link>
             <Link href="/investments/new" asChild>
               <Button icon={Plus} label={t('assets.add')} />
             </Link>
@@ -90,9 +93,12 @@ function EmptyState({ status }: { status: 'loading' | 'ready' | 'offline' }) {
   return (
     <Card title={t('accounts.live.emptyTitle')}>
       <Text tone="secondary">{t('accounts.live.emptyBody')}</Text>
-      <View style={styles.action}>
+      <View style={styles.actions}>
         <Link href="/imports" asChild>
           <Button variant="primary" icon={FileUp} label={t('accounts.live.import')} />
+        </Link>
+        <Link href="/accounts/new" asChild>
+          <Button icon={Plus} label={t('accounts.form.newButton')} />
         </Link>
       </View>
     </Card>
@@ -119,5 +125,10 @@ const styles = StyleSheet.create((theme) => ({
   },
   action: {
     flexDirection: 'row',
+  },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.space[2],
   },
 }));

@@ -12,12 +12,16 @@ export const accounts = {
       creditCaption: '{{percent}} of {{limit}} limit',
       lastStatement: 'Latest statement',
       importedFrom: 'From {{institutions}}',
+      noStatements: 'None imported yet',
     },
     status: {
       /** Accounts read from imported statements. */
       imported: 'Statement {{date}}',
       importedAt: 'Latest statement {{date}}',
       lastPayment: 'Last payment {{date}}',
+      /** Accounts the user added themselves. */
+      byHand: 'By hand',
+      byHandAsOf: 'By hand, up to {{date}}',
     },
     /** Accounts found in the statements imported into domfin-api. */
     /** Assets no bank holds, where a bank's name goes. */
@@ -37,10 +41,55 @@ export const accounts = {
       offline: "Couldn't reach domfin-api. Is it running?",
       retry: 'Try again',
       emptyTitle: 'No accounts yet',
-      emptyBody: 'Import your bank statements and your accounts show up here on their own.',
+      emptyBody: 'Import your bank statements and your accounts show up here on their own, or add one from any bank by hand.',
       import: 'Import statements',
       subtitle: 'From your imported statements · latest {{date}}',
       subtitleEmpty: 'From your imported statements',
+    },
+    /** Adding and changing an account by hand. */
+    form: {
+      newButton: 'Add account by hand',
+      newTitle: 'New account',
+      newSubtitle: 'From any bank, no statement needed',
+      edit: 'Update balance',
+      editTitle: 'Edit {{name}}',
+      back: 'Back',
+      kind: 'What it is',
+      /** On a control of three. */
+      shortKinds: {
+        savings: 'Savings',
+        checking: 'Checking',
+        credit_card: 'Card',
+      },
+      /** Its name when the user gives none. */
+      kinds: {
+        savings: 'Savings account',
+        checking: 'Checking account',
+        credit_card: 'Credit card',
+      },
+      bank: 'Bank',
+      chooseBank: 'Choose the bank',
+      otherBank: 'Another one',
+      otherBankPlaceholder: 'Name of the bank',
+      name: 'Name',
+      last4: 'Last 4 digits (optional)',
+      last4Hint: 'With them, if you import its statement one day, it joins this account.',
+      currency: 'Currency',
+      cardCurrencyHint: 'If your card is billed in pesos and dollars, add one for each.',
+      balance: 'What it holds today',
+      owed: 'What you owe today',
+      balanceHint: 'The transactions you add from now on move it.',
+      creditLimit: 'Credit limit (optional)',
+      add: 'Add account',
+      save: 'Save',
+      delete: 'Delete account',
+      deleteYes: 'Yes, delete it',
+      deleteConfirm: 'Its transactions go with it. This can’t be undone.',
+      messages: {
+        invalid: 'Check the bank and the amounts. The last 4 digits, if you write them, are four.',
+        exists: 'You already have an account with those details.',
+        failed: 'Couldn’t save it. Is domfin-api running?',
+      },
     },
     list: {
       title: 'All accounts',

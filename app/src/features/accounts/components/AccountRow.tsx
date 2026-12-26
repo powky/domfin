@@ -39,6 +39,7 @@ export type AccountRowProps = {
 
 export function AccountRow({ account, showStatus = true }: AccountRowProps) {
   const { theme, rt } = useUnistyles();
+  const { t } = useTranslation();
   // The sync column is for wide screens; the narrowest phones also drop the chevron.
   const phone = usePhoneLayout();
 
@@ -64,7 +65,13 @@ export function AccountRow({ account, showStatus = true }: AccountRowProps) {
         </View>
         {showStatus && !phone ? (
           <View style={styles.status}>
-            <SyncStatusLabel institution={account.institution} />
+            {account.manual ? (
+              <Text variant="caption" tone="secondary" numberOfLines={1}>
+                {t('accounts.status.byHand')}
+              </Text>
+            ) : (
+              <SyncStatusLabel institution={account.institution} />
+            )}
           </View>
         ) : null}
         <View style={styles.amounts}>

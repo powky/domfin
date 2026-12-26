@@ -45,6 +45,8 @@ export type AccountSummary = {
   /** Month-end balances in the period. */
   history: number[];
   creditLimit?: number;
+  /** Set on one added by hand, with the date of its latest balance or movement. */
+  manual?: { asOf: string };
   /** The account's page. */
   href: Href;
 };

@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { PeriodControls, usePeriod } from '@/components/PeriodHeader';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Text } from '@/components/ui';
+import { formatDate } from '@/lib/dates';
 // Not the feature's index, which imports this one's back.
 import { LoanPlanSection } from '@/features/loans/components/LoanPlanSection';
 
@@ -31,7 +32,20 @@ export function AccountDetailScreen({ id }: { id: string }) {
   const asset = account.id.startsWith('asset:');
   const subtitle = asset
     ? account.institution.name
-    : `${institutionLine(account)} · ${syncSentence(account.institution)}`;
+    : `${institutionLine(account)} · ${
+        account.manual
+          ? t('accounts.status.byHandAsOf', { date: formatDate(account.manual.asOf) })
+          : syncSentence(account.institution)
+      }`;
+  // Imported ones update with their statements; the rest, by hand.
+  const action = (iconOnly: boolean) =>
+    asset ? (
+      <EditAssetButton accountId={account.id} />
+    ) : account.manual ? (
+      <EditAccountButton id={account.id} />
+    ) : (
+      <ImportButton iconOnly={iconOnly} />
+    );
 
   return (
     <Screen
@@ -44,8 +58,8 @@ export function AccountDetailScreen({ id }: { id: string }) {
           actions={
             <PeriodControls range={range} preset={preset} onRangeChange={setRange} onPresetChange={setPreset} />
           }
-          desktopAction={asset ? <EditAssetButton accountId={account.id} /> : <ImportButton />}
-          mobileAction={asset ? <EditAssetButton accountId={account.id} /> : <ImportButton iconOnly />}
+          desktopAction={action(false)}
+          mobileAction={action(true)}
         />
       }
     >
@@ -63,6 +77,16 @@ export function AccountDetailScreen({ id }: { id: string }) {
         </>
       )}
     </Screen>
+  );
+}
+
+/** To the form with the balance, name and limit of an account added by hand. */
+function EditAccountButton({ id }: { id: string }) {
+  const { t } = useTranslation();
+  return (
+    <Link href={{ pathname: '/accounts/edit/[id]', params: { id } }} asChild>
+      <Button label={t('accounts.form.edit')} accessibilityLabel={t('accounts.form.edit')} />
+    </Link>
   );
 }
 

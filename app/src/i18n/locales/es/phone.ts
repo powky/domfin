@@ -30,6 +30,11 @@ export const phone = {
     live: {
       offline: 'No se pudieron cargar tus datos. Cierra la app y vuelve a abrirla.',
     },
+    form: {
+      messages: {
+        failed: 'No se pudo guardar. Vuelve a intentarlo.',
+      },
+    },
   },
   loans: {
     plan: {

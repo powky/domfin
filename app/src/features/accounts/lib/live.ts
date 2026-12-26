@@ -5,7 +5,7 @@ import { inDisplay, type Converter } from '@/features/currency';
 import { accountName } from '@/features/ledger';
 import { sumCents } from '@/lib/currency';
 
-import { isAsset, type LiveAccount, type LiveAccountKind } from '../api/liveAccounts';
+import { hasStatements, isAsset, type LiveAccount, type LiveAccountKind } from '../api/liveAccounts';
 import type { AccountClass, AccountSummary, AccountType, Institution, MonthRange } from '../types';
 import { institutionFor } from './institutions';
 
@@ -33,7 +33,7 @@ export const liveClass = (type: AccountType): AccountClass =>
  */
 export function liveInstitutions(accounts: LiveAccount[]): Map<string, Institution> {
   const latest = new Map<string, string>();
-  for (const account of accounts.filter((item) => !isAsset(item))) {
+  for (const account of accounts.filter(hasStatements)) {
     if (account.asOf > (latest.get(account.institution) ?? '')) latest.set(account.institution, account.asOf);
   }
   return new Map([...latest].map(([id, asOf]) => [id, institutionFor(id, asOf)]));
@@ -86,7 +86,10 @@ export function summarizeLive(
     name: accountName(account, all, t),
     institution: isAsset(account)
       ? assetInstitution(account, t)
-      : (institutions.get(account.institution) ?? institutionFor(account.institution)),
+      : account.manual
+        ? institutionFor(account.institution)
+        : (institutions.get(account.institution) ?? institutionFor(account.institution)),
+    manual: account.manual ? { asOf: account.asOf } : undefined,
     mask: account.last4,
     type,
     class: liveClass(type),

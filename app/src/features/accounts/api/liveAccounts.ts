@@ -40,9 +40,11 @@ export type LiveAccount = {
   last4: string;
   currency: Currency;
   balance: number;
-  /** Date of the latest statement or history, `YYYY-MM-DD`. */
+  /** Date of the latest statement or history, `YYYY-MM-DD`; of one added by hand, its latest balance or movement. */
   asOf: string;
   creditLimit?: number;
+  /** Added by hand: its balance is what the user said, moved by the movements they added. */
+  manual?: boolean;
   /** Month-end balances; null before the account's first statement. */
   months: { month: string; balance: number | null }[];
 };
@@ -101,7 +103,10 @@ export function useLatestStatement(): string | undefined {
   return latestStatementOf(accounts);
 }
 
-/** The latest statement among the accounts; assets have payments, not statements. */
+/** Whether an account comes from imported statements: assets have payments, and those added by hand, what the user says. */
+export const hasStatements = (account: LiveAccount) => !isAsset(account) && !account.manual;
+
+/** The latest statement among the accounts. */
 export const latestStatementOf = (accounts: readonly LiveAccount[]) =>
-  accounts.filter((account) => !isAsset(account)).reduce((latest, account) => (account.asOf > latest ? account.asOf : latest), '') ||
+  accounts.filter(hasStatements).reduce((latest, account) => (account.asOf > latest ? account.asOf : latest), '') ||
   undefined;
