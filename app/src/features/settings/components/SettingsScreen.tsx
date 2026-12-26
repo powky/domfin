@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { BackupCard, useRestored } from '@/features/backup';
 import { CurrencyCard } from '@/features/currency';
+import { useDemo } from '@/features/demo';
 import { PdfPasswordCard } from '@/features/imports';
 import { PayrollCard, RulesCard } from '@/features/ledger';
 import { AboutCard } from '@/features/updates';
@@ -28,14 +29,18 @@ const sections: ComponentType[] = [
   AboutCard,
 ];
 
+/** What the made-up data has no use for: it isn't backed up, and takes no statements. */
+const notInDemo: ComponentType[] = [PdfPasswordCard, BackupCard];
+
 export function SettingsScreen() {
   const { t } = useTranslation();
+  const demo = useDemo();
   // A restored backup replaces what the cards read when they mounted: they mount again.
   const { epoch } = useRestored();
   return (
     <Screen header={<PageHeader title={t('settings.title')} />}>
       <View key={epoch} style={styles.grid}>
-        {sections.map((Section, index) => (
+        {sections.filter((section) => !demo || !notInDemo.includes(section)).map((Section, index) => (
           <View key={index} style={styles.cell}>
             <Section />
           </View>

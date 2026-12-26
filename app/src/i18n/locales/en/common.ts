@@ -15,6 +15,7 @@ export const common = {
       loading: 'Loading your statements…',
       offline: "Couldn't reach domfin-api. Is it running?",
       empty: 'Nothing in this period. Import your statements to see it here.',
+      moreWays: 'Other ways to start',
     },
   },
   /** The eye button at the top of every page. */

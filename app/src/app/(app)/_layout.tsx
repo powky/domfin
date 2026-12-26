@@ -1,7 +1,8 @@
-import { Slot } from 'expo-router';
+import { Slot, router } from 'expo-router';
 
 import { AppShell } from '@/components/navigation';
 import { ExchangeRateSummary } from '@/features/currency';
+import { DemoBanner } from '@/features/demo';
 import { useSharedStatements } from '@/features/imports';
 import { UpdateNotice } from '@/features/updates';
 
@@ -10,6 +11,7 @@ export default function AppLayout() {
   useSharedStatements();
   return (
     <AppShell
+      banner={<DemoBanner onLeave={() => router.replace('/')} />}
       sidebarFooter={
         <>
           <UpdateNotice />

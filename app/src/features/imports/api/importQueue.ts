@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { refreshLiveAccounts } from '@/features/accounts';
+import { leaveDemo } from '@/features/demo';
 import { refreshAssets, refreshLedger } from '@/features/ledger';
 import { refreshPayslips } from '@/features/salary';
 import { apiPostForm } from '@/services/api/client';
@@ -79,6 +80,8 @@ const nextWaiting = () => queue.entries.find((entry) => entry.state === 'waiting
 // how it went as soon as it's done. A zip answers for each PDF inside it.
 async function run() {
   update({ running: true });
+  // The user's statements go with their data, never with the made-up one.
+  await leaveDemo().catch(() => undefined);
   let saved = false;
   for (let entry = nextWaiting(); entry; entry = nextWaiting()) {
     updateEntry(entry.id, { state: 'importing' });

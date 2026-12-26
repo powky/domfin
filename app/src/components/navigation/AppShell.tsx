@@ -12,13 +12,25 @@ import { Sidebar } from './Sidebar';
  * one in use is mounted (see `usePhoneLayout`); the page keeps its place, so
  * crossing `md` doesn't remount it.
  */
-export function AppShell({ children, sidebarFooter }: { children: ReactNode; sidebarFooter?: ReactNode }) {
+export function AppShell({
+  children,
+  sidebarFooter,
+  banner,
+}: {
+  children: ReactNode;
+  sidebarFooter?: ReactNode;
+  /** What every page has to say, above it. */
+  banner?: ReactNode;
+}) {
   const phone = usePhoneLayout();
   return (
     <View style={styles.root}>
       <View style={styles.body}>
         {phone ? null : <Sidebar footer={sidebarFooter} />}
-        <View style={styles.content}>{children}</View>
+        <View style={styles.content}>
+          {banner}
+          {children}
+        </View>
       </View>
       {phone ? <BottomTabBar /> : null}
     </View>

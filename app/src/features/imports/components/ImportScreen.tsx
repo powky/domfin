@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
+import { useRestored } from '@/features/backup';
 
 import { retryFailed, useImportQueue } from '../api/importQueue';
 import { useStatementCoverage } from '../api/useStatementCoverage';
@@ -22,6 +23,15 @@ export function ImportScreen() {
   const queue = useImportQueue();
   const picker = useStatementPicker();
   const { refresh } = coverage;
+
+  // Other data (a backup's, or the user's after the made-up one) has other months.
+  const { epoch } = useRestored();
+  const seen = useRef(epoch);
+  useEffect(() => {
+    if (epoch === seen.current) return;
+    seen.current = epoch;
+    void refresh();
+  }, [epoch, refresh]);
 
   // Each statement saved can add months to the list.
   const saved = useRef(queue.saved);

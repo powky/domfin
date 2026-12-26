@@ -1,5 +1,5 @@
-import { Redirect } from 'expo-router';
+import { StartGate } from '@/features/start';
 
 export default function Index() {
-  return <Redirect href="/cash-flow" />;
+  return <StartGate />;
 }

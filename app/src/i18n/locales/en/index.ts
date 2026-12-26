@@ -9,10 +9,12 @@ import { currency } from './currency';
 import { imports } from './imports';
 import { loans } from './loans';
 import { netWorth } from './netWorth';
+import { policy } from './policy';
 import { possessions } from './possessions';
 import { salary } from './salary';
 import { settings } from './settings';
 import { spending } from './spending';
+import { start } from './start';
 import { transactions } from './transactions';
 import { updates } from './updates';
 
@@ -35,6 +37,8 @@ export const en = {
   ...possessions,
   ...updates,
   ...backup,
+  ...start,
+  ...policy,
 } as const;
 
 export type Dictionary = typeof en;

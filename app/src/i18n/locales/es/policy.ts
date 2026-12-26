@@ -1,0 +1,45 @@
+import type { policy as en } from '../en/policy';
+import type { Translation } from '../types';
+
+export const policy = {
+  policy: {
+    title: 'Política de privacidad',
+    updated: '25 de diciembre de 2026',
+    back: 'Configuración',
+    sections: {
+      short: {
+        title: 'En pocas palabras',
+        body: 'Domfin no tiene servidores ni cuentas. Tus datos financieros se quedan en tu dispositivo, y quien hace Domfin nunca los recibe. No hay anuncios, ni analítica, ni rastreadores.',
+      },
+      data: {
+        title: 'Qué guarda Domfin, y dónde',
+        body: 'Lo que importas o anotas (cuentas, movimientos, saldos, préstamos, volantes de pago), tu configuración y la contraseña de tus PDF se guardan en tu dispositivo, en el espacio propio de la app, que otras apps no pueden abrir. Los PDF se leen en el dispositivo: Domfin no los guarda, y las copias temporales que usa para leerlos las borra el sistema.',
+      },
+      backups: {
+        title: 'Respaldos',
+        body: 'Si los activas, Domfin deja copias cifradas de tus datos en tu propio iCloud Drive. La clave que las abre está en tu llavero de iCloud y es solo tuya: ni Apple ni Domfin pueden leerlas. Aparte de eso, el respaldo que tu iPhone hace de sí mismo, si lo usas, incluye los datos de la app como los de cualquier otra; Apple lo protege según su propia política.',
+      },
+      network: {
+        title: 'Cuándo usa internet',
+        body: 'Solo para bajar la tasa del dólar que publica el Banco Central de la República Dominicana. El pedido no lleva nada sobre ti; como en cualquier página web, el servidor del banco ve la dirección IP de donde viene.',
+      },
+      bank: {
+        title: 'Tu banco',
+        body: 'Domfin no se conecta con tu banco, nunca te pide la contraseña de tu banca en línea y no puede mover dinero. No está afiliada a ningún banco ni empresa cuyo nombre o logo muestra.',
+      },
+      diagnostics: {
+        title: 'Reportes de Apple',
+        body: 'Si en los ajustes de tu iPhone elegiste compartir análisis con los desarrolladores, Apple puede pasar reportes de fallos, sin tus datos.',
+      },
+      control: {
+        title: 'Cómo borrar tus datos',
+        body: 'Al eliminar la app se borra todo lo que guarda en el dispositivo. Los respaldos se quedan en tu iCloud Drive, en la carpeta Domfin, hasta que los borres, y su clave, en tu llavero.',
+      },
+      contact: {
+        title: 'Preguntas',
+        body: 'El código de Domfin es público, así que cualquiera puede comprobar todo esto. Escribe cualquier pregunta o preocupación en su página de GitHub. Si esta política cambia, la nueva llega con una actualización, con su fecha.',
+      },
+    },
+    contact: 'Preguntar en GitHub',
+  },
+} satisfies Translation<typeof en>;
