@@ -62,10 +62,12 @@ async function apiFetch(path: string, init: Init) {
 }
 
 // Back from the background, the system may have closed the engine's socket:
-// start opens it again, on the same port.
+// starting it opens it again, on the same port if nobody took it.
 if (DomfinEngine) {
   AppState.addEventListener('change', (state) => {
-    if (state === 'active') DomfinEngine?.start().catch(() => undefined);
+    if (state !== 'active') return;
+    reconnect();
+    apiBase().catch(() => undefined);
   });
 }
 
