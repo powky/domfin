@@ -291,7 +291,8 @@ los de estados de cuenta, solo responden a esta computadora.
 - `POST /backup/restore` `{"folder", "file", "password"` o `"recoveryKey"}`:
   reemplaza la base por la del respaldo sin reiniciar la API y deja una copia
   de la anterior junto a ella: `{"safetyCopy": "…/domfin-antes-de-restaurar-2026-10-01-101500.db"}`
-  (quedan las últimas 3).
+  (quedan las últimas 3). También repara una base dañada: si no se puede
+  copiar entera, deja sus archivos como están.
 - `DELETE /backup`: los apaga. Los respaldos se quedan donde están.
 
 Los errores son `{"error": "<código>"}`: `bad_folder` (la ruta no es

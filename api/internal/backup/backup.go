@@ -489,7 +489,13 @@ func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryK
 	dataDir := filepath.Dir(s.Store.Path())
 	safetyCopy = filepath.Join(dataDir, "domfin-antes-de-restaurar-"+s.Now().Format(nameLayout)+".db")
 	if err := s.Store.Snapshot(ctx, safetyCopy); err != nil {
-		return "", err
+		// A damaged one can't be copied whole, and a backup is what mends it.
+		if !errors.Is(s.Store.Check(ctx), store.ErrDamaged) {
+			return "", err
+		}
+		if err := s.Store.CopyFiles(safetyCopy); err != nil {
+			return "", err
+		}
 	}
 	if err := s.Store.Restore(ctx, plain); err != nil {
 		return "", err
@@ -790,6 +796,7 @@ func pruneSafetyCopies(dir string) {
 	sort.Strings(copies) // dated names sort by date
 	for _, path := range copies[:len(copies)-safetyCopies] {
 		os.Remove(path)
+		os.Remove(path + "-wal") // see Store.CopyFiles
 	}
 }
 

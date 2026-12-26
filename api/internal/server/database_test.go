@@ -306,25 +306,40 @@ func TestStoreIsFineOnceRestored(t *testing.T) {
 	}
 	_, made := healthy.send("POST", "/backup/run", "", "")
 
-	// Damage a copy can still be made with: how many free pages it has.
-	path := databaseFile(t)
-	file, err := os.OpenFile(path, os.O_WRONLY, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := file.WriteAt([]byte{0, 0, 0, 9}, 36); err != nil {
-		t.Fatal(err)
-	}
-	file.Close()
-	c := client{t, New(Config{DBPath: path})}
-	if reason, _ := c.health("POST", "/store/check"); reason != "damaged" {
-		t.Fatalf("reading it whole found %q", reason)
-	}
-	if code, answer := c.send("POST", "/backup/restore", "", body(made["backup"].(map[string]any)["file"])); code != 200 {
-		t.Fatalf("restore: %d %v", code, answer)
-	}
-	if reason, detail := c.health("GET", "/store"); reason != "" || c.accounts() != 1 {
-		t.Errorf("once restored: %s, %q, %d accounts", reason, detail, c.accounts())
+	for name, spoil := range map[string]func(t *testing.T, path string){
+		"a copy can still be made of it": func(t *testing.T, path string) {
+			// How many free pages it has.
+			file, err := os.OpenFile(path, os.O_WRONLY, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer file.Close()
+			if _, err := file.WriteAt([]byte{0, 0, 0, 9}, 36); err != nil {
+				t.Fatal(err)
+			}
+		},
+		"no copy can be made of it": spoilPage,
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := databaseFile(t)
+			spoil(t, path)
+			c := client{t, New(Config{DBPath: path})}
+			if reason, _ := c.health("POST", "/store/check"); reason != "damaged" {
+				t.Fatalf("reading it whole found %q", reason)
+			}
+			code, answer := c.send("POST", "/backup/restore", "", body(made["backup"].(map[string]any)["file"]))
+			if code != 200 {
+				t.Fatalf("restore: %d %v", code, answer)
+			}
+			if reason, detail := c.health("POST", "/store/check"); reason != "" || c.accounts() != 1 {
+				t.Errorf("once restored: %s, %q, %d accounts", reason, detail, c.accounts())
+			}
+			// What there was is kept, however it is.
+			kept, _ := answer["safetyCopy"].(string)
+			if info, err := os.Stat(kept); err != nil || info.Size() == 0 {
+				t.Errorf("the copy from before, %q: %v", kept, err)
+			}
+		})
 	}
 }
 

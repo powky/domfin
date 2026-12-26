@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
 	"syscall"
 
 	sqlite3 "modernc.org/sqlite/lib"
@@ -38,6 +40,24 @@ func explain(err error) error {
 		return fmt.Errorf("%w: %w", ErrNoSpace, err)
 	}
 	return err
+}
+
+// CopyFiles copies the database's files as they are, with its log, to path:
+// all that can be kept of one too damaged for Snapshot.
+func (s *Store) CopyFiles(path string) error {
+	for _, suffix := range []string{"", "-wal"} {
+		data, err := os.ReadFile(s.path + suffix)
+		if errors.Is(err, fs.ErrNotExist) && suffix != "" {
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(path+suffix, data, 0o600); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // Check reads the whole database, which opening it doesn't, and answers
