@@ -21,5 +21,6 @@ describe('the routes', () => {
   it('have the page of the whole app above them, in the root layout', () => {
     const layout = read('_layout.tsx');
     assert.match(layout, /^export \{ AppErrorBoundary as ErrorBoundary \};$/m);
+    assert.match(layout, /<Uncaught \/>/);
   });
 });

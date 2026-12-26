@@ -13,7 +13,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { useDisplayCurrencyReady } from '@/features/currency';
 // By its path, not the feature's index: what shows when the rest fails can't bring all of it along.
-import { AppErrorBoundary } from '@/features/errors/components/AppFailed';
+import { AppErrorBoundary, Uncaught } from '@/features/errors/components/AppFailed';
 import { LockGate, useLockReady } from '@/features/lock';
 import { useLanguageReady, useSystemLocaleSync } from '@/i18n';
 import { useAmountsPreferenceReady } from '@/lib/privacy';
@@ -52,6 +52,8 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style={statusBarStyle} />
+      {/* Outside the lock: what escaped shows its page even while it's locked. */}
+      <Uncaught />
       <LockGate>
         <Stack screenOptions={{ headerShown: false }} />
       </LockGate>

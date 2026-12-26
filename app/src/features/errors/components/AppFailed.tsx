@@ -1,15 +1,29 @@
 import type { ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { CircleAlert } from 'lucide-react-native';
-import { Component, useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { i18n } from '@/i18n';
 
 import { failedAgain, markRetry } from '../lib/again';
+import { catchUncaught, getCaught, goOn, stopAt, subscribe } from '../lib/uncaught';
 import { useReadFirst } from './screenReader';
 import { useDetails } from './useDetails';
+
+// On the web they close nothing: the browser logs them and the page goes on.
+if (Platform.OS !== 'web') catchUncaught();
+
+/**
+ * Throws again, as part of the app, the exceptions nobody caught: the root
+ * layout has it, so its page takes over. Draws nothing.
+ */
+export function Uncaught() {
+  const caught = useSyncExternalStore(subscribe, getCaught, getCaught);
+  if (caught) throw caught;
+  return null;
+}
 
 /**
  * What the root layout shows when it fails, or anything in it that no route
@@ -18,9 +32,13 @@ import { useDetails } from './useDetails';
  * system. The letters are the system's, since Inter may not have loaded.
  */
 export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // While it's up, the exceptions that come after don't close the app either.
+  useSyncExternalStore(subscribe, getCaught, getCaught);
+  // A module that fails as it loads is caught on its own, before what's missing from it fails here.
+  const [cause] = useState(() => getCaught() ?? error);
   const [again] = useState(failedAgain);
   const readFirst = useReadFirst();
-  const details = useDetails({ error });
+  const details = useDetails({ error: cause });
   useEffect(() => {
     // The app may have failed before it got to hide it.
     SplashScreen.hide();
@@ -28,6 +46,7 @@ export function AppErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
   const tryAgain = () => {
     markRetry();
+    goOn();
     void retry();
   };
 
@@ -115,6 +134,11 @@ class Optional extends Component<{ children: ReactNode }, { failed: boolean }> {
   render() {
     return this.state.failed ? null : this.props.children;
   }
+}
+
+// Lets you see this page from the dev console: `__failApp()`.
+if (__DEV__) {
+  (globalThis as { __failApp?: () => void }).__failApp = () => stopAt(new Error('preview'));
 }
 
 const styles = StyleSheet.create((theme, rt) => ({
