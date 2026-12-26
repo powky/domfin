@@ -61,7 +61,7 @@ const FROM = addMonths(LEDGER_MONTHS[0], -1);
 const TO = LEDGER_MONTHS[LEDGER_MONTHS.length - 1];
 
 let state: LiveAccountsState = { status: 'loading', accounts: [] };
-let request: Promise<void> | null = null;
+let request: Promise<boolean> | null = null;
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -77,14 +77,15 @@ function set(next: LiveAccountsState) {
   listeners.forEach((listener) => listener());
 }
 
-/** Asks domfin-api for the accounts again, e.g. after importing statements. */
-export function refreshLiveAccounts(): Promise<void> {
+/** Asks domfin-api for the accounts again, e.g. after importing statements, and answers whether they came. */
+export function refreshLiveAccounts(): Promise<boolean> {
   request ??= apiGet<{ accounts: LiveAccount[] }>(`/accounts?from=${FROM}&to=${TO}`)
     .then(({ accounts }) => set({ status: 'ready', accounts }))
     .catch(() => set({ status: 'offline', accounts: state.accounts }))
     .finally(() => {
       request = null;
-    });
+    })
+    .then(() => state.status === 'ready');
   return request;
 }
 
@@ -96,6 +97,11 @@ export function useLiveAccounts(): LiveAccountsState {
   }, []);
   return current;
 }
+
+const isOffline = () => state.status === 'offline';
+
+/** Whether the accounts couldn't be loaded the last time they were asked for. It only watches: it never asks for them itself. */
+export const useAccountsOffline = () => useSyncExternalStore(subscribe, isOffline, isOffline);
 
 /** Date of the latest imported statement, `YYYY-MM-DD`, once domfin-api answers. */
 export function useLatestStatement(): string | undefined {

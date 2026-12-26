@@ -13,6 +13,7 @@ export {
   isAsset,
   latestStatementOf,
   refreshLiveAccounts,
+  useAccountsOffline,
   useLatestStatement,
   useLiveAccounts,
   type LiveAccount,

@@ -129,5 +129,13 @@ export const phone = {
   },
   errors: {
     again: 'It failed again. Close the app and open it again; if it keeps happening, report it with the details below.',
+    data: {
+      newer: {
+        body: 'A newer version of the app saved it, and this one can’t read it. Update Domfin in your app store and open it again.',
+      },
+      failed: {
+        body: 'Domfin couldn’t open the file where it’s kept. Try again, or close the app and open it again. If nothing works, you can start over with an empty file.',
+      },
+    },
   },
 } satisfies Overrides<Dictionary>;

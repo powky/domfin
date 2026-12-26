@@ -42,6 +42,14 @@ async function startEngine(engine: NonNullable<typeof DomfinEngine>): Promise<Ap
   }
 }
 
+/**
+ * Forgets where the engine answers, so the next request starts it again: the
+ * system may have closed its socket, and it can come back on another port.
+ */
+export function reconnect() {
+  base = undefined;
+}
+
 /** fetch from the API; while developing with the engine, Metro's console shows how long each answer took. */
 async function apiFetch(path: string, init: Init) {
   const began = Date.now();

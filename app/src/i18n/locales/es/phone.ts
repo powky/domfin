@@ -122,5 +122,13 @@ export const phone = {
   },
   errors: {
     again: 'Volvió a fallar. Cierra la app y vuelve a abrirla; si sigue igual, repórtalo con los detalles de abajo.',
+    data: {
+      newer: {
+        body: 'Los guardó una versión más nueva de la app, y esta no puede leerlos. Actualiza Domfin en tu tienda de aplicaciones y vuelve a abrirla.',
+      },
+      failed: {
+        body: 'Domfin no pudo abrir el archivo donde los guarda. Vuelve a intentarlo, o cierra la app y vuelve a abrirla. Si nada funciona, puedes empezar de nuevo con un archivo vacío.',
+      },
+    },
   },
 } satisfies Translation<typeof en>;
