@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Linking, Platform, Share } from 'react-native';
 
-// Not the feature's index, which brings its screens.
+// Not the features' indexes, which bring their screens.
+import { runErrand } from '@/features/lock/api/lock';
 import { SUPPORT_URL } from '@/features/updates/lib/links';
 import { appVersion } from '@/features/updates/lib/version';
 
@@ -27,7 +28,7 @@ export function useDetails(failure: Failure) {
   const text = reportOf(failure, { version: appVersion, system: systemName() });
 
   const share = () => {
-    Share.share({ message: text }).catch(() => undefined);
+    runErrand(() => Share.share({ message: text })).catch(() => undefined);
   };
   const copy = () => {
     clipboard?.writeText(text).then(

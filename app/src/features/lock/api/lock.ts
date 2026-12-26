@@ -86,9 +86,12 @@ export async function runErrand<T>(work: () => Promise<T>): Promise<T> {
   try {
     return await work();
   } finally {
-    errands--;
+    // The share sheet says it's done as it opens, before the app leaves.
+    setTimeout(() => errands--, ERRAND_LINGERS);
   }
 }
+
+const ERRAND_LINGERS = 1000;
 
 /** What this device asks for; `none` without even a passcode. */
 export type LockMethod = 'faceId' | 'touchId' | 'passcode' | 'device' | 'none';
