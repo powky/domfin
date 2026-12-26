@@ -40,7 +40,10 @@ compila `api/mobile` con gomobile y `services/api/client.ts` lo arranca y le
 habla por 127.0.0.1 (ver su [README](../modules/domfin-engine/README.md)).
 Cualquier app del teléfono llega a ese puerto, así que el motor solo le
 responde a quien manda el secreto que genera al arrancar
-(`Authorization: Bearer …`). Su base vive en el teléfono.
+(`Authorization: Bearer …`). Su base vive en el teléfono. iOS le quita la
+conexión a una app suspendida sin avisarle, así que al salir la app olvida la
+dirección del motor y lo primero que pida al volver lo arranca otra vez
+(`client.ts`), que es cuando vuelve a escuchar.
 
 - *Importar estados* (`/imports`) sube los PDF del banco, o un .zip con
   ellos, a domfin-api (`POST /statements/import`), que los abre con la
@@ -65,8 +68,10 @@ responde a quien manda el secreto que genera al arrancar
   `useSharedStatements` pasa los archivos a la cola (también
   cuando la app abre o vuelve al frente). `expo-sharing` guarda una copia de
   cada archivo, y olvidar lo compartido las borra: `api/shared.ts` lo hace
-  cuando la cola termina y no queda nada que reintentar (un PDF que espera su
-  contraseña, por ejemplo). Hace falta un development build
+  cuando la cola termina y no queda nada que reintentar. Lo que Domfin no pudo
+  recibir (el motor no respondía, la base no abría) se importa solo la próxima
+  vez que abra; lo que solo esperaba su contraseña, no. Hace falta un
+  development build
   nuevo. En iOS, la extensión y la app comparten el grupo
   `group.com.powky.domfin`, que en un teléfono de verdad tiene que estar
   registrado en tu equipo de Apple (con la firma automática, Xcode lo
@@ -267,10 +272,11 @@ los copia.
   app. `lib/uncaught.ts` va antes del manejador de React Native, y
   `<Uncaught />` la lanza otra vez al dibujar. Lo que falla antes de la primera
   pantalla sigue hacia React Native. Al desarrollar queda LogBox.
-- **Los datos no abren**: si `GET /accounts` falla, `StoreGate` pregunta a
-  `POST /store/check` y muestra el motivo en lugar de la app. Si el problema es
-  el archivo, ofrece empezar con uno vacío (`POST /store/replace`), que deja el
-  otro apartado. Una base dañada que todavía carga las cuentas no tapa la app.
+- **Los datos no abren**: si las cuentas o el libro no cargan, `StoreGate`
+  pregunta a `POST /store/check` y muestra el motivo en lugar de la app. Si el
+  problema es el archivo, ofrece empezar con uno vacío (`POST /store/replace`),
+  que deja el otro apartado. Una base dañada que todavía carga las dos cosas no
+  tapa la app, y restaurar un respaldo la repara.
   En la web, sin domfin-api o con una sin `/store`, queda el aviso de siempre.
 - **Un enlace a nada**: `app/+not-found.tsx`.
 

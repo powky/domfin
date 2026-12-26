@@ -29,8 +29,9 @@ otra; Apple lo protege según su propia política.
 
 ## Face ID y Touch ID
 
-Si activas el bloqueo, quien te reconoce es tu dispositivo. A Domfin solo le
-dice si eres tú: nunca ve ni guarda tu cara ni tu huella.
+Domfin le pide a tu dispositivo que te reconozca para abrirse, si activas el
+bloqueo, y antes de usar la clave de tus respaldos. El dispositivo solo le
+dice si eres tú: Domfin nunca ve ni guarda tu cara ni tu huella.
 
 ## Cuándo usa internet
 
@@ -101,9 +102,9 @@ other app’s; Apple protects it under its own policy.
 
 ## Face ID and Touch ID
 
-If you turn the lock on, it’s your device that recognizes you. It only tells
-Domfin whether it’s you: Domfin never sees nor keeps your face or your
-fingerprint.
+Domfin asks your device to recognize you to open, if you turn its lock on, and
+before it uses the key to your backups. The device only tells it whether it’s
+you: Domfin never sees nor keeps your face or your fingerprint.
 
 ## When it uses the internet
 

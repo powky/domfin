@@ -21,7 +21,7 @@ export const policy = {
       },
       lock: {
         title: 'Face ID y Touch ID',
-        body: 'Si activas el bloqueo, quien te reconoce es tu dispositivo. A Domfin solo le dice si eres tú: nunca ve ni guarda tu cara ni tu huella.',
+        body: 'Domfin le pide a tu dispositivo que te reconozca para abrirse, si activas el bloqueo, y antes de usar la clave de tus respaldos. El dispositivo solo le dice si eres tú: Domfin nunca ve ni guarda tu cara ni tu huella.',
       },
       network: {
         title: 'Cuándo usa internet',

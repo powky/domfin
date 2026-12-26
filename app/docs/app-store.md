@@ -68,6 +68,9 @@ iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
 
 - **Que abra**: desde TestFlight, con la app cerrada del todo. Lo que falla
   con un Xcode nuevo falla ahí, no al compilar.
+- **Volver después de un rato**: con la app abierta, bloquea el iPhone 10
+  minutos sin cargarlo, vuelve y entra a otra sección: tiene que cargar. iOS le
+  quita la conexión al motor mientras la app está suspendida.
 - **Bienvenida**: la primera vez sale la portada; *Empezar* lleva a *Empieza
   con Domfin*. Con datos, *Flujo de caja* muestra los *Primeros pasos*.
 - **Bloqueo**: actívalo en *Configuración → Bloqueo*. Cierra la app y ábrela:
@@ -92,6 +95,9 @@ iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
 - **Cuando algo falla**: con un `throw` temporal en un `onPress` y
   `npx expo run:ios --configuration Release`, la app muestra su página en vez
   de cerrarse, y *Volver a intentarlo* la abre de nuevo.
+- **La hora de la barra de estado**: con una Apariencia distinta a la del
+  teléfono (*Configuración → Apariencia*), que se lea. React Native tiene un
+  fallo abierto con eso en iOS 27.
 - **Datos de ejemplo**: entra, cambia algo, comparte un PDF desde Correo (tiene
   que salir solo de los datos de ejemplo) y revisa que no quede nada.
 - **Compartir**: un PDF con contraseña, sin tenerla guardada: la pide y, al

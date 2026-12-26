@@ -67,7 +67,7 @@
     "locales": {
       "es": {
         "ios": {
-          "NSFaceIDUsageDescription": "Domfin pide Face ID al abrirla si activas el bloqueo, para que solo tú veas tus finanzas."
+          "NSFaceIDUsageDescription": "Domfin pide Face ID para abrirla, si activas el bloqueo, y antes de usar la clave de tus respaldos."
         }
       }
     },
@@ -109,7 +109,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Domfin asks for Face ID when you open it, if you turn its lock on, so only you see your finances."
+          "faceIDPermission": "Domfin asks for Face ID to open it, if you turn its lock on, and before it uses the key to your backups."
         }
       ],
       "./plugins/with-statement-sharing"

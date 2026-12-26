@@ -9,7 +9,7 @@ export const start = {
       points: {
         statements: {
           title: 'Se arma con tus estados de cuenta',
-          body: 'Domfin lee los PDF de tu banco y clasifica cada movimiento. O agrega tus cuentas a mano.',
+          body: 'Domfin lee los PDF del Banco Popular y de Qik, y clasifica cada movimiento. De otro banco, agregas la cuenta a mano.',
         },
         flow: {
           title: 'Todo claro, en pesos y en dólares',
@@ -23,7 +23,7 @@ export const start = {
       start: 'Empezar',
     },
     title: 'Empieza con Domfin',
-    subtitle: 'Elige cómo traer tus datos. Las otras formas siguen aquí para después.',
+    subtitle: 'Elige cómo traer tus datos. Después puedes combinar varias formas.',
     import: {
       title: 'Importa tus estados de cuenta',
       body: 'Los PDF del Banco Popular y de Qik. Domfin los lee, clasifica cada movimiento y calcula tus saldos.',
@@ -64,7 +64,7 @@ export const start = {
       },
       budget: {
         title: 'Elige tus gastos fijos',
-        body: 'Domfin ya buscó los pagos que se repiten: di cuáles cuentan.',
+        body: 'Domfin busca los pagos que se repiten en tus estados: di cuáles cuentan.',
       },
     },
   },

@@ -19,7 +19,7 @@ export const policy = {
       },
       lock: {
         title: 'Face ID and Touch ID',
-        body: 'If you turn the lock on, it’s your device that recognizes you. It only tells Domfin whether it’s you: Domfin never sees nor keeps your face or your fingerprint.',
+        body: 'Domfin asks your device to recognize you to open, if you turn its lock on, and before it uses the key to your backups. The device only tells it whether it’s you: Domfin never sees nor keeps your face or your fingerprint.',
       },
       network: {
         title: 'When it uses the internet',

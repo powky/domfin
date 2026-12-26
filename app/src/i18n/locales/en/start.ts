@@ -8,7 +8,7 @@ export const start = {
       points: {
         statements: {
           title: 'It builds itself from your statements',
-          body: 'Domfin reads your bank’s PDFs and files every transaction. Or add your accounts by hand.',
+          body: 'Domfin reads the PDFs from Banco Popular and Qik, and files every transaction. From any other bank, you add the account by hand.',
         },
         flow: {
           title: 'All of it clear, in pesos and dollars',
@@ -22,7 +22,7 @@ export const start = {
       start: 'Get started',
     },
     title: 'Start with Domfin',
-    subtitle: 'Pick how to bring your data in. The other ways stay here for later.',
+    subtitle: 'Pick how to bring your data in. You can combine several ways later.',
     import: {
       title: 'Import your statements',
       body: 'The PDFs from Banco Popular and Qik. Domfin reads them, files every transaction and works out your balances.',
@@ -64,7 +64,7 @@ export const start = {
       },
       budget: {
         title: 'Pick your fixed costs',
-        body: 'Domfin already looked for the payments that repeat: say which ones count.',
+        body: 'Domfin looks for the payments that repeat in your statements: say which ones count.',
       },
     },
   },
