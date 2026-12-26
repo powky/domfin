@@ -1,0 +1,109 @@
+# Domfin on the App Store, built and signed on this Mac. From app/:
+#
+#   npm run release:ios      archive → TestFlight (fastlane ios beta)
+#   fastlane ios metadata    the listing's texts (fastlane/metadata) → App Store Connect
+#
+# Sending a version to review stays a click in App Store Connect. The steps
+# around these, the first time and each one, are in docs/app-store.md.
+#
+# The credentials live outside the repository; app/.env (see .env.example)
+# only names them:
+#   APPLE_TEAM_ID    the Apple team that signs
+#   ASC_KEY_ID       App Store Connect API key: Key ID
+#   ASC_ISSUER_ID    App Store Connect API key: Issuer ID
+#   ASC_KEY_PATH     App Store Connect API key file (AuthKey_<id>.p8)
+
+require 'json'
+require 'shellwords'
+
+ROOT = File.expand_path('..', __dir__)
+Dotenv.load(File.join(ROOT, '.env'))
+
+# Built against an older SDK, the newest iPhones show the app with black bars.
+XCODE_MIN = '27.1'
+
+opt_out_usage
+skip_docs
+default_platform(:ios)
+
+def expo_config
+  JSON.parse(File.read(File.join(ROOT, 'app.json')))['expo']
+end
+
+def setting(name)
+  value = ENV[name].to_s.strip
+  UI.user_error!("Falta #{name} en app/.env: mira app/.env.example") if value.empty?
+  value
+end
+
+def api_key
+  file = File.expand_path(setting('ASC_KEY_PATH').sub(/\A~(?=\/)/, Dir.home), ROOT)
+  UI.user_error!("ASC_KEY_PATH apunta a #{file}, que no existe") unless File.file?(file)
+  app_store_connect_api_key(key_id: setting('ASC_KEY_ID'), issuer_id: setting('ASC_ISSUER_ID'), key_filepath: file)
+end
+
+# expo prebuild rewrites package.json's scripts: what it had goes back.
+def generate_ios_project
+  manifest = File.join(ROOT, 'package.json')
+  before = File.read(manifest)
+  Dir.chdir(ROOT) { sh(%w[npx expo prebuild --platform ios --clean].shelljoin) }
+ensure
+  File.write(manifest, before) if before
+end
+
+platform :ios do
+  desc 'Archive on this Mac and upload the build to TestFlight'
+  lane :beta do
+    # CocoaPods needs a UTF-8 locale.
+    ENV['LANG'] = ENV['LC_ALL'] = 'en_US.UTF-8'
+    xcode = sh('xcodebuild', '-version', log: false)[/Xcode (\S+)/, 1].to_s
+    if Gem::Version.new(xcode) < Gem::Version.new(XCODE_MIN)
+      UI.user_error!("Hace falta Xcode #{XCODE_MIN} o más nuevo; este es #{xcode}")
+    end
+
+    # Before building, so a wrong credential fails in seconds.
+    key = api_key
+    team = setting('APPLE_TEAM_ID')
+    config = expo_config
+    version = config['version']
+    uploaded = latest_testflight_build_number(
+      api_key: key,
+      app_identifier: config['ios']['bundleIdentifier'],
+      version: version,
+      initial_build_number: 0
+    )
+    # app.config.js gives it to the app and to its share extension.
+    build_number = ENV['IOS_BUILD_NUMBER'] = (uploaded.to_i + 1).to_s
+
+    generate_ios_project
+    ipa = build_app(
+      workspace: File.join(ROOT, 'ios/Domfin.xcworkspace'),
+      scheme: 'Domfin',
+      configuration: 'Release',
+      export_method: 'app-store',
+      export_team_id: team,
+      export_options: { iCloudContainerEnvironment: 'Production' },
+      # Xcode registers what the app needs (its ids, its group and its iCloud
+      # container) and makes the profiles, with the account it's signed in to.
+      xcargs: "-allowProvisioningUpdates DEVELOPMENT_TEAM=#{team.shellescape}",
+      export_xcargs: '-allowProvisioningUpdates',
+      output_directory: File.join(ROOT, 'build'),
+      output_name: 'domfin'
+    )
+    upload_to_testflight(api_key: key, ipa: ipa, skip_waiting_for_build_processing: true)
+    UI.success("Domfin #{version} (#{build_number}) va camino a TestFlight: Apple lo procesa en unos minutos.")
+  end
+
+  desc 'Upload the texts in fastlane/metadata, without a build and without sending anything to review'
+  lane :metadata do
+    upload_to_app_store(
+      api_key: api_key,
+      app_version: expo_config['version'],
+      skip_binary_upload: true,
+      skip_screenshots: true,
+      submit_for_review: false,
+      run_precheck_before_submit: false,
+      force: true
+    )
+  end
+end

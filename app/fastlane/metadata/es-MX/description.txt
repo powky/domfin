@@ -1,0 +1,24 @@
+Domfin junta tus cuentas, tarjetas y préstamos en un solo lugar, y te muestra a dónde va tu dinero. Está hecha para la República Dominicana: trabaja en pesos y en dólares, con la tasa del Banco Central.
+
+TUS DATOS SON TUYOS
+• No hay que crear una cuenta. No hay anuncios ni rastreadores.
+• Todo se guarda y se procesa en tu iPhone. Domfin no tiene servidores.
+• Respaldos automáticos en tu iCloud Drive, cifrados con una clave que solo tienes tú.
+• Domfin no se conecta con tu banco, no pide tu contraseña de banca en línea y no mueve dinero.
+
+DOS FORMAS DE EMPEZAR
+• Importa los PDF de tus estados de cuenta del Banco Popular y de Qik, sueltos o en un .zip: Domfin los lee en tu iPhone, clasifica cada movimiento y calcula tus saldos.
+• O agrega a mano tus cuentas de cualquier banco y anota tus gastos.
+¿Quieres ver cómo es primero? Ábrela con datos de ejemplo.
+
+LO QUE VES
+• Flujo de caja: cuánto entra, cuánto sale y en qué.
+• Gastos por categoría y por comercio, con reglas que tú pones.
+• Presupuesto: tus gastos fijos, cuáles ya pagaste y cuánto te queda.
+• Préstamos: cuándo terminas de pagar y cuánto se va en intereses.
+• Patrimonio neto: tus cuentas, tus inversiones, tu vehículo, tu fondo de pensiones y lo que debes.
+• Tu sueldo, con lo que te descuentan, y tu salario de Navidad.
+
+Es gratis y de código abierto: cualquiera puede revisar cómo funciona en github.com/powky/domfin.
+
+Domfin no está afiliada a ningún banco. Los nombres y logos son de sus dueños y solo identifican tus movimientos. Domfin no da asesoría financiera.

@@ -1,0 +1,8 @@
+# The app on the App Store, read from app.json so there's one place to
+# change it. The Apple team is whoever publishes it: APPLE_TEAM_ID in app/.env.
+require 'json'
+
+expo = JSON.parse(File.read(File.expand_path('../app.json', __dir__)))['expo']
+
+app_identifier(expo['ios']['bundleIdentifier'])
+team_id(ENV['APPLE_TEAM_ID'])

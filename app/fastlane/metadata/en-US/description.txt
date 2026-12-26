@@ -1,0 +1,24 @@
+Domfin brings your accounts, cards and loans together and shows you where your money goes. It’s made for the Dominican Republic: it works in pesos and dollars, at the Central Bank’s rate.
+
+YOUR DATA IS YOURS
+• No account to create. No ads, no trackers.
+• Everything is kept and processed on your iPhone. Domfin has no servers.
+• Automatic backups in your iCloud Drive, encrypted with a key only you have.
+• Domfin doesn’t connect to your bank, never asks for your online banking password and can’t move money.
+
+TWO WAYS TO START
+• Import the PDFs of your statements from Banco Popular and Qik, one by one or in a .zip: Domfin reads them on your iPhone, files every transaction and works out your balances.
+• Or add your accounts from any bank by hand and write down your spending.
+Want to look around first? Open it with sample data.
+
+WHAT YOU SEE
+• Cash flow: what comes in, what goes out and where.
+• Spending by category and merchant, with your own rules.
+• Budget: your fixed costs, which ones are paid and what’s left.
+• Loans: when you finish paying and how much goes to interest.
+• Net worth: your accounts, investments, vehicle, pension fund and what you owe.
+• Your salary, with its deductions, and your Christmas salary.
+
+It’s free and open source: anyone can check how it works at github.com/powky/domfin.
+
+Domfin isn’t affiliated with any bank. Names and logos belong to their owners and only identify your transactions. Domfin doesn’t give financial advice.

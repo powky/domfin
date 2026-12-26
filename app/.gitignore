@@ -45,3 +45,9 @@ yarn-error.*
 /modules/domfin-engine/android/libs
 /modules/domfin-engine/android/src/main/jniLibs
 /modules/domfin-engine/android/build
+
+# Store builds (fastlane/Fastfile)
+/build
+fastlane/report.xml
+fastlane/README.md
+fastlane/Preview.html
