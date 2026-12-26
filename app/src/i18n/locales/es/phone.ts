@@ -46,7 +46,7 @@ export const phone = {
       messages: {
         failed: 'No se pudo guardar. Vuelve a intentarlo.',
       },
-      privacy: 'Se guarda en este dispositivo, con tus datos de Domfin. Domfin nunca la muestra ni la envía a ningún lado.',
+      privacy: 'Se guarda en el llavero de tu dispositivo, cifrada y aparte de tus datos. Domfin nunca la muestra ni la envía.',
     },
     subtitle: 'PDF del banco, revisados y guardados en este dispositivo',
     errors: {

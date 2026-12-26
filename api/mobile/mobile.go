@@ -31,6 +31,7 @@ var (
 	lastPort int
 	token    string
 	device   string
+	vault    Vault
 
 	cloudMu sync.Mutex
 	cloud   string
@@ -44,6 +45,23 @@ func SetDevice(name string, zoneOffset int) {
 	defer mu.Unlock()
 	device = name
 	time.Local = time.FixedZone("Local", zoneOffset)
+}
+
+// Vault keeps secrets where the phone guards them, its keychain, and not in
+// the database: the app implements it.
+type Vault interface {
+	// Read gives what's kept under name, "" when there's nothing.
+	Read(name string) (string, error)
+	// Save keeps value under name, in place of what was there; "" forgets it.
+	Save(name, value string) error
+}
+
+// SetVault gives where to keep the password of the user's PDFs. Before
+// Start, which takes there the one the database may still have.
+func SetVault(v Vault) {
+	mu.Lock()
+	defer mu.Unlock()
+	vault = v
 }
 
 // SetCloud gives the folder the app has in the user's cloud, where backups
@@ -94,6 +112,7 @@ func Start(dataDir string) (int, error) {
 		api = server.New(server.Config{
 			DBPath:    filepath.Join(dataDir, "domfin.db"),
 			RateCache: filepath.Join(dataDir, "usd-dop.json"),
+			Vault:     vault,
 			Cloud:     cloudFolder,
 			Device:    device,
 		})

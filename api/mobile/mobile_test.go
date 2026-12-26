@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -55,8 +56,20 @@ func call(t *testing.T, method, url, contentType string, body io.Reader) *http.R
 	return res
 }
 
+// keychain is the phone's, as the app gives it: in memory.
+type keychain map[string]string
+
+func (k keychain) Read(name string) (string, error) { return k[name], nil }
+
+func (k keychain) Save(name, value string) error {
+	k[name] = value
+	return nil
+}
+
 func TestStartServesTheAPIAndImports(t *testing.T) {
 	dir := t.TempDir()
+	phone := keychain{}
+	SetVault(phone)
 	began := time.Now()
 	port, err := Start(dir)
 	if err != nil {
@@ -116,6 +129,13 @@ func TestStartServesTheAPIAndImports(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "domfin.db")); err != nil {
 		t.Fatal(err)
+	}
+
+	// The password of the PDFs goes to the phone's keychain.
+	res = call(t, "PUT", base+"/statements/password", "application/json", strings.NewReader(`{"password": "clave de prueba"}`))
+	res.Body.Close()
+	if res.StatusCode != http.StatusNoContent || phone["statements_password"] != "clave de prueba" {
+		t.Errorf("saving the password: %d, and the keychain has %v", res.StatusCode, phone)
 	}
 }
 

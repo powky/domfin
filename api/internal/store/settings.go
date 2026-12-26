@@ -47,6 +47,40 @@ func (s *Store) SetStatementsPassword(ctx context.Context, password string) erro
 	return err
 }
 
+// EraseStatementsPassword forgets the password and leaves no trace of it, nor
+// of the ones there were before, in the database's files: SQLite only marks
+// what it deletes as free, and its log keeps what it was.
+func (s *Store) EraseStatementsPassword(ctx context.Context) error {
+	conn, err := s.db.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	var saved bool
+	err = conn.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM settings WHERE key = ?)`, statementsPasswordKey).Scan(&saved)
+	if err != nil {
+		return err
+	}
+	if saved {
+		// The traces go first, with a rewrite of the whole database, and then
+		// the password, under zeros: cut short in between, it's still saved
+		// and the next time starts over.
+		if _, err := conn.ExecContext(ctx, `VACUUM`); err != nil {
+			return err
+		}
+		if _, err := conn.ExecContext(ctx, `PRAGMA secure_delete = ON`); err != nil {
+			return err
+		}
+		if _, err := conn.ExecContext(ctx, `DELETE FROM settings WHERE key = ?`, statementsPasswordKey); err != nil {
+			return err
+		}
+	}
+	// Also with nothing saved, in case the last time didn't get here. It
+	// leaves the log alone while someone reads from it.
+	_, err = conn.ExecContext(ctx, `PRAGMA wal_checkpoint(TRUNCATE)`)
+	return err
+}
+
 // Setting reads the setting key into v, and says whether there was one.
 func (s *Store) Setting(ctx context.Context, key string, v any) (bool, error) {
 	var value string

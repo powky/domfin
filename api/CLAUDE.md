@@ -66,8 +66,10 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
 ## Datos reales
 
 - La contraseña de los PDF se guarda desde Configuración en la app (en la
-  base) o en `STATEMENTS_PDF_PASSWORD` (`.env`, ignorado por git). Nunca la
-  muestres, ni la pases por línea de comandos, ni la devuelvas por la API.
+  base; en un teléfono, en su llavero: `importer.Vault`, nunca en la base) o
+  en `STATEMENTS_PDF_PASSWORD` (`.env`, ignorado por git). Nunca la muestres,
+  ni la pases por línea de comandos, ni la devuelvas por la API, ni la
+  escribas en un log.
 - La base real vive fuera del repo (en la carpeta de configuración del
   usuario; `DOMFIN_DATA_DIR` la cambia). Pregunta antes de importar ahí;
   para probar, usa `-dry-run` o una copia con otro `DOMFIN_DATA_DIR`.

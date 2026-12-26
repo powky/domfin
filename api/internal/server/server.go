@@ -31,6 +31,9 @@ type Config struct {
 	RateCache string
 	// PDFPassword opens the bank's PDFs when none is saved in Settings.
 	PDFPassword string
+	// Vault keeps the one saved in Settings, in a phone's keychain; nil, on a
+	// computer, leaves it in the database.
+	Vault importer.Vault
 	// Updates asks GitHub for new releases; nil never does.
 	Updates *updates.Checker
 	// Cloud and Device are the backups' on a phone (see backup.Service).
@@ -55,14 +58,12 @@ func New(cfg Config) *API {
 	}
 	backups := backup.New(db, version.Version)
 	backups.Cloud, backups.Device = cfg.Cloud, cfg.Device
+	user := dataRoutes(db, backups, cfg.Vault, rateService, cfg.PDFPassword)
 	if db != nil {
 		backups.Start(context.Background())
 	}
-	routes := func(db *store.Store, backups *backup.Service) http.Handler {
-		return dataRoutes(db, backups, rateService, cfg.PDFPassword)
-	}
 	try := newTrial(filepath.Join(filepath.Dir(cfg.DBPath), "domfin-demo.db"), func(db *store.Store) http.Handler {
-		return routes(db, nil)
+		return dataRoutes(db, nil, nil, rateService, cfg.PDFPassword)
 	})
 
 	public := http.NewServeMux()
@@ -74,7 +75,7 @@ func New(cfg Config) *API {
 
 	mux := http.NewServeMux()
 	// Bank data: only for this computer, with its own CORS rules.
-	data := try.over(routes(db, backups))
+	data := try.over(user)
 	for _, path := range []string{"/statements/", "/ledger/", "/accounts", "/accounts/", "/backup", "/backup/"} {
 		mux.Handle(path, data)
 	}
@@ -92,8 +93,9 @@ func (a *API) Leave(ctx context.Context) {
 }
 
 // dataRoutes serves what's in a database. backups are its own, nil for one
-// that isn't backed up.
-func dataRoutes(db *store.Store, backups *backup.Service, rateService *rates.Service, pdfPassword string) http.Handler {
+// that isn't backed up, and vault keeps the user's password out of it: the
+// made-up data has neither.
+func dataRoutes(db *store.Store, backups *backup.Service, vault importer.Vault, rateService *rates.Service, pdfPassword string) http.Handler {
 	rateOn := func(ctx context.Context, date string) (float64, float64, error) {
 		rate, err := rateService.On(ctx, date)
 		return rate.Buy, rate.Sell, err
@@ -101,7 +103,7 @@ func dataRoutes(db *store.Store, backups *backup.Service, rateService *rates.Ser
 	convert := func(ctx context.Context, cents int64, from, to, date string) (int64, error) {
 		return assets.Convert(ctx, rateOn, cents, from, to, date)
 	}
-	statements := &importer.Importer{Store: db, Password: pdfPassword}
+	statements := &importer.Importer{Store: db, Password: pdfPassword, Vault: vault}
 	if db != nil {
 		statements.AfterSave = func(ctx context.Context) {
 			if err := db.SyncAssetLinks(ctx, convert); err != nil {
@@ -110,6 +112,15 @@ func dataRoutes(db *store.Store, backups *backup.Service, rateService *rates.Ser
 			if backups != nil {
 				backups.Imported()
 			}
+		}
+		movePassword := func(ctx context.Context) {
+			if err := statements.MovePassword(ctx); err != nil {
+				log.Printf("la contraseña de los estados sigue en la base: %v", err)
+			}
+		}
+		movePassword(context.Background())
+		if backups != nil {
+			backups.AfterRestore = movePassword
 		}
 	}
 

@@ -46,7 +46,8 @@ go build -o domfin-api ./cmd/api
 - Los endpoints con datos del banco solo responden a esta misma computadora:
   ni otros equipos de tu red ni otras páginas abiertas en el navegador.
 - La contraseña de los PDF se guarda desde *Configuración* en la app, en la
-  misma base. Nunca se devuelve por la API.
+  misma base; en el teléfono, en el llavero del sistema. Nunca se devuelve
+  por la API.
 - Las únicas salidas a Internet: la tasa del Banco Central (una vez al día) y
   los releases de Domfin en GitHub (como mucho dos veces al día, y se puede
   apagar). Ninguna lleva datos tuyos.

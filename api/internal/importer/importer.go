@@ -11,6 +11,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/powky/domfin/api/internal/gridocr"
@@ -20,15 +21,20 @@ import (
 )
 
 // Importer imports into Store, or only checks the files when Store is nil.
-// PDFs that have a password open with the one saved in Store (the app's
-// Settings) or, without one, with Password (the STATEMENTS_PDF_PASSWORD
-// environment variable).
+// PDFs that have a password open with the one saved in the app's Settings or,
+// without one, with Password (the STATEMENTS_PDF_PASSWORD environment
+// variable).
 type Importer struct {
 	Store    *store.Store
 	Password string
+	// Vault keeps the password saved in Settings; nil, on a computer, leaves
+	// it in Store.
+	Vault Vault
 	// AfterSave, when set, runs once after an import saved something, like
 	// linking the new movements to the assets they pay into.
 	AfterSave func(ctx context.Context)
+
+	keeping sync.Mutex // one change to the password in Vault at a time
 }
 
 // File is a PDF to import.
@@ -159,16 +165,6 @@ func kindOrder(kind string) int {
 	default:
 		return 3
 	}
-}
-
-// password is the one saved in Settings, or else Password.
-func (im *Importer) password(ctx context.Context) string {
-	if im.Store != nil {
-		if saved, err := im.Store.StatementsPassword(ctx); err == nil && saved != "" {
-			return saved
-		}
-	}
-	return im.Password
 }
 
 // read opens a PDF and parses it with the first reader that recognizes it.

@@ -52,7 +52,7 @@ export const phone = {
       messages: {
         failed: 'Couldn’t save it. Try again.',
       },
-      privacy: 'It’s kept on this device, with your Domfin data. Domfin never shows it nor sends it anywhere.',
+      privacy: 'It’s kept in your device’s keychain, encrypted and apart from your data. Domfin never shows it nor sends it.',
     },
     subtitle: 'Bank PDFs, checked and saved on this device',
     errors: {

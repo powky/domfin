@@ -140,6 +140,9 @@ type Service struct {
 	// Device goes in the names of the backups made here ("iphone", "ipad"),
 	// so devices that share a folder keep each its own. Empty on a computer.
 	Device string
+	// AfterRestore, when set, runs once a restore brought another database's
+	// contents and before any backup of them, like taking a password out.
+	AfterRestore func(ctx context.Context)
 
 	mu   sync.Mutex // one backup, restore or change at a time
 	soon chan struct{}
@@ -490,6 +493,9 @@ func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryK
 	}
 	if err := s.Store.Restore(ctx, plain); err != nil {
 		return "", err
+	}
+	if s.AfterRestore != nil {
+		s.AfterRestore(ctx)
 	}
 	s.changed.Store(false)
 	// The backup brings the settings it was made with, maybe on another

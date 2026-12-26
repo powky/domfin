@@ -25,6 +25,7 @@ public class DomfinEngineModule: Module {
         for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
       let dataDir = support.appendingPathComponent("Domfin", isDirectory: true)
       MobileSetDevice(deviceName, TimeZone.current.secondsFromGMT())
+      MobileSetVault(KeychainVault())
       var port = 0
       var error: NSError?
       guard MobileStart(dataDir.path, &port, &error) else {

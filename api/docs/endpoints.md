@@ -110,8 +110,16 @@ del Banco Popular). La app la guarda desde *Configuración*.
 - `GET` dice si hay una: `{"saved": true, "environment": false}` (`environment`:
   si `STATEMENTS_PDF_PASSWORD` tiene una). Nunca devuelve la contraseña.
 - `PUT` la guarda: `{"password": "..."}`. `DELETE` la olvida.
-- Se guarda en la base local (solo legible por tu usuario). La guardada gana
-  sobre `STATEMENTS_PDF_PASSWORD`, que queda como respaldo.
+- En una computadora se guarda en la base local (solo legible por tu
+  usuario). La guardada gana sobre `STATEMENTS_PDF_PASSWORD`, que queda como
+  respaldo.
+- En iOS y Android va al llavero del sistema (`importer.Vault`), nunca a la
+  base ni a los respaldos. Si el llavero no la acepta, `PUT` y `DELETE`
+  responden 500 con `password_failed` y todo queda como estaba. La que ya
+  esté en la base, o la que traiga el respaldo de una computadora, pasa al
+  llavero en lugar de la que haya, y se borra de los archivos de la base sin
+  dejar rastro. Si el llavero no la acepta, sigue en la base, sirve igual y
+  se intenta otra vez la próxima vez que se abra.
 
 ## `/accounts`
 
@@ -182,7 +190,7 @@ tuya, que no se toca.
 
 Mientras están, importar estados, guardar la contraseña de los PDF y
 `/backup` responden 409 con `{"error": "demo"}`: lo tuyo nunca cae en datos
-que se van a borrar.
+que se van a borrar. Tampoco ven la contraseña del llavero de un teléfono.
 
 ## `/ledger/*`
 

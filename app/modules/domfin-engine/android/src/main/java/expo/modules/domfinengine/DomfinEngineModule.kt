@@ -18,6 +18,7 @@ class DomfinEngineModule : Module() {
     AsyncFunction("start") {
       val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
       mobile.Mobile.setDevice("", TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000L)
+      mobile.Mobile.setVault(KeystoreVault(context))
       val port = mobile.Mobile.start(File(context.filesDir, "Domfin").path)
       mapOf("port" to port, "token" to mobile.Mobile.token())
     }

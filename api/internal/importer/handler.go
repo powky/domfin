@@ -45,7 +45,7 @@ func (im *Importer) servePassword(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusServiceUnavailable, "store_unavailable")
 		return
 	}
-	saved, err := im.Store.StatementsPassword(r.Context())
+	saved, err := im.savedPassword(r.Context())
 	if err != nil {
 		log.Printf("contraseña de los estados: %v", err)
 		writeError(w, http.StatusInternalServerError, "password_failed")
@@ -76,7 +76,7 @@ func (im *Importer) savePassword(w http.ResponseWriter, r *http.Request, set boo
 			return
 		}
 	}
-	if err := im.Store.SetStatementsPassword(r.Context(), body.Password); err != nil {
+	if err := im.keepPassword(r.Context(), body.Password); err != nil {
 		log.Printf("contraseña de los estados: %v", err)
 		writeError(w, http.StatusInternalServerError, "password_failed")
 		return

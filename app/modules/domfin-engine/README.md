@@ -83,8 +83,7 @@ Falta para no depender de la API:
 - La tienda de Google: firma y CI con Go, gomobile y el NDK. La App Store:
   [app-store.md](../../docs/app-store.md).
 - Decidir si los respaldos del propio teléfono (Google e iCloud) incluyen la
-  base, como pasa hoy por defecto, y si la contraseña de los PDF va al
-  llavero del sistema.
+  base, como pasa hoy por defecto.
 
 ## Cómo está hecho
 
@@ -100,6 +99,13 @@ Falta para no depender de la API:
   un iPhone nuevo solo conoce de nombre. `ios/BackupKey.swift` guarda las claves
   que los abren en el llavero de iCloud. Al salir de la app, el módulo pide un
   momento a iOS y llama a `Leave`, que hace el respaldo que toque.
+- La contraseña de los PDF no va en la base: el módulo le da al motor dónde
+  guardarla (`SetVault`, antes de `Start`). En iOS, `ios/KeychainVault.swift`,
+  en el llavero de iCloud: también está en los otros dispositivos del usuario
+  y sigue ahí si se borra la app. En Android, `KeystoreVault.kt`, cifrada en
+  unas preferencias aparte con una clave del Android Keystore que no sale del
+  teléfono: en otro, o al reinstalar, hay que volver a escribirla. La que
+  traiga el respaldo de una computadora pasa ahí al restaurarlo.
 - `src/services/api/client.ts` usa ese puerto cuando la app trae el módulo.
 - Con el módulo, los textos que hablan de domfin-api o de la computadora
   cambian por los de `src/i18n/locales/<idioma>/phone.ts`.
