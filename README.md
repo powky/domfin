@@ -66,7 +66,10 @@ para [probar Domfin](#con-datos-de-ejemplo) sin tus estados.</sub>
   WhatsApp), y se importan solos.
 - **Respaldos cifrados**: una copia de tus datos en la carpeta de tu nube
   (iCloud Drive, Google Drive, Dropbox u OneDrive) cada día y después de cada
-  importación, que solo abren tu contraseña o tu clave de recuperación.
+  importación, que solo abren tu contraseña o tu clave de recuperación. En el
+  iPhone se hacen solos, en tu iCloud Drive.
+- **Cualquier banco**: agrega a mano las cuentas cuyos estados Domfin no lee,
+  con lo que tienen hoy, y anota tus gastos.
 - En español y en inglés, en la web, iOS y Android. En el teléfono, la app
   lleva adentro el motor de Domfin: no necesita computadora.
 
@@ -122,7 +125,8 @@ para [probar Domfin](#con-datos-de-ejemplo) sin tus estados.</sub>
 | Banco Popular | Estados de tarjeta de crédito, estados de cuentas de ahorro y corrientes (escaneados o impresos), historiales de préstamo (incluido el Extracrédito) y de certificado financiero. |
 | Qik | Estados de tarjeta de crédito. |
 
-¿Tu banco no está? Mira [cómo agregar uno](CONTRIBUTING.md#agregar-un-banco).
+¿Tu banco no está? Agrega su cuenta a mano en *Cuentas*, o mira
+[cómo hacer que Domfin lea sus estados](CONTRIBUTING.md#agregar-un-banco).
 
 ## Tu información se queda en tus equipos
 
@@ -136,12 +140,12 @@ para [probar Domfin](#con-datos-de-ejemplo) sin tus estados.</sub>
   Domfin: las demás apps no pueden leerlo.
 - La contraseña de tus PDF se guarda en la base local, que solo tu usuario
   puede leer. Domfin nunca la muestra.
-- Tus respaldos salen de tu computadora ya cifrados: el servicio de tu nube
-  solo guarda algo ilegible, y Domfin nunca habla con él.
+- Tus respaldos salen de tu computadora o de tu iPhone ya cifrados: el
+  servicio de tu nube solo guarda algo ilegible, y Domfin nunca habla con él.
 - Domfin solo se conecta a Internet para buscar la tasa del dólar del Banco
   Central (una vez al día) y para ver si hay una versión nueva en GitHub
-  (como mucho dos veces al día; se puede apagar). Ninguna de las dos lleva
-  datos tuyos. Instalarlo sí descarga Go, Node.js y las dependencias desde
+  (como mucho dos veces al día; se puede apagar, y en el teléfono no se
+  hace). Ninguna de las dos lleva datos tuyos. Instalarlo sí descarga Go, Node.js y las dependencias desde
   sus sitios oficiales, y al arrancar con `./domfin start`, Expo (con lo que
   corre la app) no manda nada.
 
@@ -271,13 +275,20 @@ la app de tu nube la sube.
   poscuántica. También se abren sin Domfin: con la clave de recuperación en
   `clave.txt`, `age -d -i clave.txt domfin-2026-10-01-093015.age | gunzip > domfin.db`.
 
+En el iPhone no hay nada que elegir: actívalos en *Configuración →
+Respaldos* y Domfin deja las copias en tu iCloud Drive (carpeta *Domfin*) al
+salir de la app, con la clave en tu llavero de iCloud. En un iPhone nuevo, los
+encuentra y los restaura sin que escribas nada. En una Mac con el mismo
+iCloud, también salen en *Restaurar un respaldo*, y se abren con la clave que
+la app muestra en *Ver clave de recuperación*. Para llevar al teléfono los
+datos de tu computadora, elige ahí los archivos de uno de sus respaldos.
+
 Los PDF quedan donde los tengas: Domfin no los copia.
 
 ### Actualizar
 
-Cuando hay una versión nueva, la app lo avisa en la barra lateral (o en
-*Más*, en el teléfono), y en *Configuración → Acerca de Domfin* ves qué
-trae. Para actualizar, apaga Domfin (Ctrl+C) y, desde la carpeta `domfin`:
+Cuando hay una versión nueva, la app lo avisa en la barra lateral, y en
+*Configuración → Acerca de Domfin* ves qué trae. Para actualizar, apaga Domfin (Ctrl+C) y, desde la carpeta `domfin`:
 
 ```bash
 git pull
@@ -327,8 +338,7 @@ sin el `DOMFIN_DATA_DIR=` del principio.
 
 La app de iOS y Android lleva adentro el motor de Domfin, el mismo código de
 domfin-api: lee tus PDF, los guarda y los clasifica en el teléfono, sin
-computadora y sin internet (salvo para la tasa del dólar y el aviso de
-versiones). En el teléfono, comparte tus estados con Domfin (los PDF o un
+computadora y sin internet (salvo para la tasa del dólar). En el teléfono, comparte tus estados con Domfin (los PDF o un
 .zip con ellos) desde el correo, Archivos o WhatsApp, y se importan solos.
 
 Por ahora se instala compilándola, con un
@@ -342,8 +352,11 @@ npx expo run:ios       # simulador de iOS, en macOS; con --device, tu iPhone
 npx expo run:android   # emulador de Android o tu teléfono, conectado
 ```
 
-Para tu iPhone, Xcode la firma con tu cuenta de Apple. Los datos del
-teléfono son aparte de los de tu computadora: todavía no se sincronizan
+Para tu iPhone, Xcode la firma con tu cuenta de Apple. Los respaldos en
+iCloud necesitan una cuenta de desarrollador de pago; con una gratis, quita de
+`app/app.json` `entitlements` y `NSUbiquitousContainers`, y la app funciona
+sin ellos. Cómo se publica está en
+[docs/app-store.md](app/docs/app-store.md). Los datos del teléfono son aparte de los de tu computadora: todavía no se sincronizan
 (está en la [hoja de ruta](#hoja-de-ruta)).
 
 ### Configuración avanzada
@@ -412,15 +425,14 @@ proponer otra cosa,
 **En el teléfono y en la computadora**
 
 - [ ] Domfin en la App Store y en Google Play, sin tener que compilarlo.
-- [ ] Respaldos desde el teléfono, en iCloud Drive o en la carpeta de tu nube
-  que elijas, y restaurar en el teléfono un respaldo de tu computadora.
+- [ ] Respaldos automáticos en Android, en la carpeta de tu nube que elijas.
 - [ ] Los mismos datos en el teléfono y en la computadora, sincronizados y
   cifrados.
 - [ ] Una app de escritorio que no necesite terminal ni domfin-api aparte.
 
 **Plataforma**
 
-- [ ] Más bancos dominicanos; hoy lee el Popular y Qik. Si tienes estados de
+- [ ] Estados de más bancos dominicanos; hoy lee los del Popular y Qik. Si tienes estados de
   otro, mira [cómo agregar un banco](CONTRIBUTING.md#agregar-un-banco).
 - [ ] Respaldos con conexión directa a Google Drive, OneDrive, Dropbox, S3
   y WebDAV, sin la app de escritorio de cada servicio.
@@ -430,6 +442,10 @@ proponer otra cosa,
 - [x] Estados del Banco Popular (tarjetas de crédito, cuentas de ahorro y
   corrientes, préstamos y certificados financieros), incluso escaneados, y
   de las tarjetas Qik.
+- [x] Cuentas de cualquier banco agregadas a mano, con su saldo y tus
+  movimientos, que se unen a su estado si un día lo importas.
+- [x] Datos de ejemplo para ver Domfin antes de traer los tuyos, aparte y sin
+  dejar rastro al salir.
 - [x] Un .zip con tus estados, en las carpetas que sea: Domfin reconoce
   cada PDF, sin que tengas que ordenarlos.
 - [x] Compartir los PDF, o un .zip con ellos, con Domfin desde otra app en
@@ -473,6 +489,9 @@ proponer otra cosa,
   monto), con su ISR.
 - [x] Respaldos cifrados en la carpeta de tu nube (iCloud Drive, Google
   Drive, Dropbox u OneDrive), con contraseña y clave de recuperación.
+- [x] Respaldos automáticos en el iPhone, cifrados en tu iCloud Drive y con la
+  clave en tu llavero, para restaurar en un iPhone nuevo sin escribir nada; y
+  restaurar en el teléfono un respaldo de tu computadora.
 - [x] La app de iOS y Android funciona sola, sin computadora: lleva adentro
   el motor de Domfin y tus datos se quedan en el teléfono.
 - [x] Español e inglés; web, iOS y Android.
@@ -486,7 +505,8 @@ proponer otra cosa,
 | [`app/`](app) | La app, en Expo (React Native): web, iOS y Android. En iOS y Android lleva adentro el código de domfin-api ([`app/modules/domfin-engine`](app/modules/domfin-engine)). Por dentro: [docs/desarrollo.md](app/docs/desarrollo.md). |
 
 Para proponer cambios, mira [CONTRIBUTING.md](CONTRIBUTING.md); para
-reportar un problema de seguridad, [SECURITY.md](SECURITY.md).
+reportar un problema de seguridad, [SECURITY.md](SECURITY.md). Qué hace la app
+con tus datos, en [PRIVACY.md](PRIVACY.md).
 
 ## Licencia
 

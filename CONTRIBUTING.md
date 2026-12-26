@@ -158,7 +158,9 @@ Para quien mantiene el proyecto. La app y la API comparten la versión:
 2. Haz el commit, crea el tag (`git tag v0.2.0`) y súbelo
    (`git push origin v0.2.0`).
 3. En GitHub, crea el release de ese tag con sus novedades. Las
-   instalaciones verán el aviso en la app en unas horas.
+   instalaciones de la computadora verán el aviso en unas horas.
+4. La app para iPhone, a TestFlight y a la App Store:
+   [app/docs/app-store.md](app/docs/app-store.md).
 
 ## Licencia
 

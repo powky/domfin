@@ -38,12 +38,15 @@ documentación de la versión instalada
 - Unistyles, `expo-document-picker` y `expo-splash-screen` traen código
   nativo: no funcionan en Expo Go, y un development build anterior a una
   dependencia nativa nueva hay que volver a compilarlo.
+- Publicar en la App Store: `docs/app-store.md`. La política de privacidad
+  está en `i18n/locales/*/policy.ts` y en `../PRIVACY.md`: si cambia lo que la
+  app guarda o a dónde se conecta, cambian las dos, con su fecha.
 - Los íconos, la pantalla de carga y el favicon salen del logo con
   `scripts/icons.sh`: si el logo cambia, córrelo otra vez.
 
 ## Datos
 
-No hay mocks: las pantallas leen de domfin-api con los hooks de
+No hay mocks (los datos de ejemplo los inventa domfin-api): las pantallas leen de domfin-api con los hooks de
 `features/<feature>/api`, que usan `services/api/client.ts`. En iOS y
 Android, `client.ts` le habla al motor que la app lleva adentro
 (`modules/domfin-engine`), que responde lo mismo.
@@ -52,10 +55,12 @@ Android, `client.ts` le habla al motor que la app lleva adentro
 | --- | --- |
 | Importar estados | `POST /statements/import`, `GET /statements/coverage` |
 | Cuentas, Patrimonio neto, Préstamos | `GET /accounts` (`features/accounts`, `useLiveAccounts`) |
+| Cuentas agregadas a mano | `POST /accounts`, `PUT` y `DELETE /accounts/{id}` (`features/accounts/api/manualAccounts.ts`) |
+| Empieza con Domfin y los datos de ejemplo | `/demo` (`features/start`, `features/demo`) |
 | Transacciones, Gastos, Flujo de caja, detalle de cuenta | El libro: `GET /ledger/movements` y `/ledger/categories` (`features/ledger`, `useLedger`) |
 | Lo que se agrega a mano y lo marcado como revisado u oculto (Transacciones) | `POST` y `DELETE /ledger/movements`, `PUT /ledger/marks` (`features/ledger/api/movements.ts`) |
 | Tasa de cambio (Configuración, sidebar) | `GET /rates/usd-dop` |
-| Respaldos (Configuración) | `/backup/*` (`features/backup`) |
+| Respaldos (Configuración) | `/backup/*` (`features/backup`); en el iPhone, además, iCloud y el llavero (`DomfinCloud`) |
 | Posesiones e inversiones (casa en plano, acciones, fondo de pensiones, vehículo) y deudas fuera de tus estados | `/ledger/assets` (`features/ledger`, `useAssets`); salen también en `GET /accounts` como `asset:<id>` |
 | Presupuesto | `/ledger/budget` (`features/budget`) |
 | Cuándo termina cada préstamo | `/ledger/loans` (`features/loans`, `useLoanPlans`) |
