@@ -19,6 +19,30 @@ export const backup = {
       onedrive: 'OneDrive',
     },
     serviceAccount: '{{service}} ({{account}})',
+    devices: {
+      iphone: 'iPhone',
+      ipad: 'iPad',
+    },
+    phone: {
+      cloudDescription:
+        'Domfin guarda sola una copia cifrada de tus datos en tu iCloud Drive: cada vez que sales de la app con algo nuevo, y cada día que la usas. La clave que la abre vive en tu llavero de iCloud, así que en un iPhone nuevo solo tienes que restaurar. Ni Apple ni Domfin pueden leerla.',
+      noCloudDescription:
+        'En Android, Domfin todavía no hace respaldos por su cuenta. Puedes traer uno hecho en tu computadora o en tu iPhone.',
+      looking: 'Preparando iCloud y buscando respaldos…',
+      seeKey: 'Ver clave de recuperación',
+      keyBody:
+        'Está en tu llavero de iCloud, y con ella tus otros dispositivos abren tus respaldos solos. Si no usas el llavero, guárdala también en otro lugar: sin ella, nadie los puede abrir. También la necesitas para abrirlos en una computadora.',
+      locked:
+        'Tu iCloud ya tiene respaldos de Domfin, pero este dispositivo no tiene la clave que los abre. Ponla aquí y Domfin los sigue usando.',
+      lostKey:
+        'Si ya no la tienes, borra esos respaldos en Archivos → iCloud Drive → Domfin y vuelve a activar los respaldos.',
+      pick: 'Archivos de un respaldo',
+      pickDetail: 'De Archivos, Google Drive, Dropbox u otra app',
+      files: 'Los archivos del respaldo',
+      filesHint:
+        'Elige un respaldo (domfin-….age). Para abrirlo con su contraseña, elige también domfin-clave.age, de la misma carpeta.',
+      choose: 'Elegir archivos',
+    },
     where: {
       label: 'Dónde',
       other: 'Otra carpeta',

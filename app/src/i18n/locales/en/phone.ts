@@ -78,22 +78,39 @@ export const phone = {
   updates: {
     /** The engine's version: built into the app, from the same code as domfin-api. */
     api: 'Engine',
-    /** Until the app is in the stores, it's installed by building it on a computer. */
-    howTo: 'To update, pull the new version (git pull) on your computer and install the app again, as the README says.',
   },
   backup: {
     where: {
       otherHint: 'The full path of a folder on this device.',
-      /** Backups from the phone are on the roadmap. */
-      none: "On the phone, Domfin can't save backups to iCloud Drive, Google Drive, Dropbox or OneDrive yet: that's coming in a later version.",
+      none: 'Domfin didn’t find your iCloud Drive.',
+    },
+    status: {
+      unavailable:
+        "Domfin can't find your iCloud Drive. In Settings → your name → iCloud, check that you're signed in and that Domfin can use iCloud Drive.",
+      automatic: 'Back up automatically: when you leave Domfin with something new, and every day',
+      count_one: '{{count}} backup in iCloud',
+      count_other: '{{count}} backups in iCloud',
+    },
+    actions: {
+      disableConfirm: 'Turn off backups? The ones you made stay in iCloud Drive.',
+    },
+    messages: {
+      disabled: 'Backups are off. The ones you made stay in iCloud Drive.',
+      restored: 'You restored the backup from {{date}}. Domfin kept a copy of your data from before on this device.',
     },
     restore: {
+      empty: 'There are no Domfin backups there.',
+      noKey: 'Open it with your recovery key: its password only works next to the domfin-clave.age file.',
       warning: 'Restoring replaces all your data with the backup’s. First, Domfin keeps a copy of your current data on this device.',
     },
     errors: {
       store_unavailable: "Domfin couldn't open your data. Close the app and open it again.",
       backup_failed: 'Something went wrong. Try again.',
       offline: 'Something went wrong. Close the app and open it again.',
+      folder_missing:
+        "Domfin can't find your iCloud Drive. In Settings → your name → iCloud, check that you're signed in and that Domfin can use iCloud Drive.",
+      bad_file: 'That’s not a Domfin backup: pick a domfin-….age file.',
+      newer_version: 'That backup comes from a newer Domfin. Update the app first.',
     },
   },
 } satisfies Overrides<Dictionary>;

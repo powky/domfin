@@ -10,9 +10,20 @@ export type BackupPlace = {
   root: string;
   folder: string;
   hasBackups: boolean;
+  /** Another device keeps its backups there (an iPhone's, seen from the Mac): to restore one, not to make them. */
+  restoreOnly?: boolean;
 };
 
-export type BackupFile = { file: string; at: string; bytes: number };
+export type BackupFile = {
+  file: string;
+  at: string;
+  bytes: number;
+  /** What made it, on a phone; absent for a computer's. */
+  device?: 'iphone' | 'ipad';
+};
+
+/** The backups in a folder, newest first, and whether the key file, which a password opens, is with them. */
+export type BackupListing = { folder: string; backups: BackupFile[]; hasKey: boolean };
 
 export type BackupRun = { at: string; file?: string; bytes?: number; error?: BackupErrorCode };
 

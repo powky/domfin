@@ -6,7 +6,7 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button, SegmentedControl, Text } from '@/components/ui';
 import { Field } from '@/features/ledger';
 
-import { backupErrorOf } from '../api/backup';
+import { backupErrorOf } from '../lib/errors';
 import type { BackupErrorCode, Unlock } from '../types';
 import { NewPasswordFields, SecretField, newPasswordProblem } from './PasswordFields';
 

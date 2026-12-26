@@ -11,9 +11,18 @@ const clipboard = Platform.OS === 'web' ? globalThis.navigator?.clipboard : unde
 
 /**
  * The recovery key, shown once, right after backups are turned on with a
- * new key: it opens them if the password is forgotten.
+ * new key: it opens them if the password is forgotten. When this device
+ * `keeps` it (an iPhone, in its keychain), it can be seen again.
  */
-export function RecoveryKey({ recoveryKey, onDone }: { recoveryKey: string; onDone: () => void }) {
+export function RecoveryKey({
+  recoveryKey,
+  keeps = false,
+  onDone,
+}: {
+  recoveryKey: string;
+  keeps?: boolean;
+  onDone: () => void;
+}) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -21,7 +30,7 @@ export function RecoveryKey({ recoveryKey, onDone }: { recoveryKey: string; onDo
   return (
     <View style={styles.panel}>
       <Text variant="bodyStrong">{t('backup.recovery.title')}</Text>
-      <Text tone="secondary">{t('backup.recovery.body')}</Text>
+      <Text tone="secondary">{keeps ? t('backup.phone.keyBody') : t('backup.recovery.body')}</Text>
       <View style={styles.key}>
         <Text selectable style={styles.keyText} accessibilityLabel={t('backup.recovery.label')}>
           {recoveryKey}
@@ -41,12 +50,14 @@ export function RecoveryKey({ recoveryKey, onDone }: { recoveryKey: string; onDo
           />
         </View>
       ) : null}
+      {keeps ? null : (
+        <View style={styles.row}>
+          <Checkbox checked={saved} onChange={setSaved} accessibilityLabel={t('backup.recovery.saved')} />
+          <Text onPress={() => setSaved(!saved)}>{t('backup.recovery.saved')}</Text>
+        </View>
+      )}
       <View style={styles.row}>
-        <Checkbox checked={saved} onChange={setSaved} accessibilityLabel={t('backup.recovery.saved')} />
-        <Text onPress={() => setSaved(!saved)}>{t('backup.recovery.saved')}</Text>
-      </View>
-      <View style={styles.row}>
-        <Button variant="primary" label={t('backup.recovery.done')} onPress={onDone} disabled={!saved} />
+        <Button variant="primary" label={t('backup.recovery.done')} onPress={onDone} disabled={!keeps && !saved} />
       </View>
     </View>
   );

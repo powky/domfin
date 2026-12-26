@@ -6,13 +6,14 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button, Text, TextField } from '@/components/ui';
 import { Field } from '@/features/ledger';
 
-import { backupErrorOf, useBackupPlaces } from '../api/backup';
+import { useBackupPlaces } from '../api/backup';
+import { backupErrorOf } from '../lib/errors';
 import { placeName } from '../lib/format';
 import type { BackupErrorCode } from '../types';
 import { ChoiceList, type Choice } from './ChoiceList';
 import { NewPasswordFields, SecretField, newPasswordProblem } from './PasswordFields';
 
-/** The "other folder" choice: never a folder's path, which is absolute. */
+/** The "other folder" choice (on a phone, "pick the files"): never a folder's path, which is absolute. */
 export const OTHER = 'other';
 
 /**
@@ -30,7 +31,7 @@ export function BackupSetup({
   onDone: (recoveryKey: string) => void;
 }) {
   const { t } = useTranslation();
-  const places = useBackupPlaces();
+  const places = useBackupPlaces()?.filter((candidate) => !candidate.restoreOnly);
   const [choice, setChoice] = useState<string | null>(null);
   const [other, setOther] = useState('');
   const [password, setPassword] = useState('');
@@ -38,7 +39,7 @@ export function BackupSetup({
   const [error, setError] = useState<BackupErrorCode | 'mismatch' | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (places === null) return <Text tone="secondary">{t('backup.loading')}</Text>;
+  if (!places) return <Text tone="secondary">{t('backup.loading')}</Text>;
 
   const value = choice ?? places[0]?.folder ?? OTHER;
   const place = places.find((candidate) => candidate.folder === value);

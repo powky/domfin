@@ -19,6 +19,32 @@ export const backup = {
     },
     /** `service`: "OneDrive", `account`: "Personal". */
     serviceAccount: '{{service}} ({{account}})',
+    /** What made a backup, in the list to restore one. */
+    devices: {
+      iphone: 'iPhone',
+      ipad: 'iPad',
+    },
+    /** Only the app for phones says these: iPhones back up to iCloud on their own, Android only brings backups back. */
+    phone: {
+      cloudDescription:
+        'Domfin keeps an encrypted copy of your data in your iCloud Drive, by itself: whenever you leave the app with something new, and every day you use it. The key that opens it lives in your iCloud Keychain, so on a new iPhone you only have to restore. Neither Apple nor Domfin can read it.',
+      noCloudDescription:
+        'On Android, Domfin doesn’t make backups on its own yet. You can bring one made on your computer or your iPhone.',
+      looking: 'Setting up iCloud and looking for backups…',
+      seeKey: 'See recovery key',
+      keyBody:
+        'It’s in your iCloud Keychain, and with it your other devices open your backups on their own. If you don’t use the keychain, keep it somewhere else too: without it, no one can open them. You’ll also need it to open them on a computer.',
+      locked:
+        'Your iCloud already has Domfin backups, but this device doesn’t have the key that opens them. Give it here, and Domfin keeps using them.',
+      lostKey:
+        'If you no longer have it, delete those backups in Files → iCloud Drive → Domfin and turn backups on again.',
+      pick: 'Backup files',
+      pickDetail: 'From Files, Google Drive, Dropbox or another app',
+      files: 'The backup’s files',
+      filesHint:
+        'Pick a backup (domfin-….age). To open it with its password, pick domfin-clave.age too, from the same folder.',
+      choose: 'Choose files',
+    },
     where: {
       label: 'Where',
       other: 'Another folder',

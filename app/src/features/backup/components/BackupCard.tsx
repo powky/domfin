@@ -5,24 +5,30 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Button, Card, Checkbox, Text } from '@/components/ui';
 
-import { backupErrorOf, useBackup } from '../api/backup';
+import { useBackup } from '../api/backup';
+import { hasCloud, onPhone, turnOnCloudBackups, useBackupKey } from '../api/cloud';
 import { useRestored } from '../api/restored';
+import { backupErrorOf } from '../lib/errors';
 import { formatSize, formatWhen, placeName } from '../lib/format';
 import type { BackupErrorCode, BackupStatus } from '../types';
 import { BackupPassword } from './BackupPassword';
 import { BackupRestore } from './BackupRestore';
 import { BackupSetup } from './BackupSetup';
+import { BackupUnlock } from './BackupUnlock';
 import { RecoveryKey } from './RecoveryKey';
 
-type Mode = 'overview' | 'setup' | 'restore' | 'password' | 'disable';
+type Mode = 'overview' | 'setup' | 'unlock' | 'key' | 'restore' | 'password' | 'disable';
 
 type Message =
   | { kind: 'ran' | 'adopted' | 'enabled' | 'passwordChanged' | 'disabled' | 'restored' }
+  | { kind: 'noCloud' }
   | { kind: 'error'; code: BackupErrorCode };
 
 /**
  * Encrypted backups of domfin-api's database in a cloud folder: turning them
- * on, how they're going, and bringing one back.
+ * on, how they're going, and bringing one back. On an iPhone the folder and
+ * the key take care of themselves (see api/cloud.ts); on Android, for now,
+ * only bringing one back.
  */
 export function BackupCard() {
   const { t } = useTranslation();
@@ -33,6 +39,9 @@ export function BackupCard() {
   // Settings remounts its cards after a restore: this one then says how it went.
   const [message, setMessage] = useState<Message | null>(() => (restored.safetyCopy ? { kind: 'restored' } : null));
   const [busy, setBusy] = useState(false);
+  // On an iPhone: its key, and the folder with backups it doesn't open.
+  const phoneKey = useBackupKey();
+  const [locked, setLocked] = useState('');
 
   const done = (next: Message | null) => {
     setMode('overview');
@@ -58,8 +67,39 @@ export function BackupCard() {
       .finally(() => setBusy(false));
   };
 
+  const turnOnCloud = () => {
+    setBusy(true);
+    setMessage(null);
+    turnOnCloudBackups()
+      .then(async (result) => {
+        if (result.status === 'no_cloud') {
+          setMessage({ kind: 'noCloud' });
+        } else if (result.status === 'locked') {
+          setLocked(result.folder);
+          setMode('unlock');
+        } else {
+          await cloudOn();
+        }
+      })
+      .catch(fail)
+      .finally(() => {
+        setBusy(false);
+        void backup.refresh();
+      });
+  };
+  // The first thing to see is the key: without the keychain, it's the only way back.
+  const cloudOn = async () => {
+    const [key] = await Promise.all([phoneKey.refresh(), backup.refresh()]);
+    done({ kind: 'enabled' });
+    if (key) setMode('key');
+  };
+
   let body: ReactNode;
-  if (recoveryKey !== null) {
+  if (mode === 'key' && phoneKey.key) {
+    body = <RecoveryKey keeps recoveryKey={phoneKey.key} onDone={overview} />;
+  } else if (mode === 'unlock') {
+    body = <BackupUnlock folder={locked} onCancel={overview} onDone={cloudOn} />;
+  } else if (recoveryKey !== null) {
     body = (
       <RecoveryKey
         recoveryKey={recoveryKey}
@@ -123,6 +163,7 @@ export function BackupCard() {
       <Overview
         status={backup.backup}
         busy={busy}
+        onKey={phoneKey.key ? () => open('key') : undefined}
         onRun={run}
         onRestore={() => open('restore')}
         onPassword={() => open('password')}
@@ -134,11 +175,23 @@ export function BackupCard() {
     body = (
       <>
         <Text tone="secondary" style={styles.description}>
-          {t('backup.description')}
+          {hasCloud
+            ? t('backup.phone.cloudDescription')
+            : onPhone
+              ? t('backup.phone.noCloudDescription')
+              : t('backup.description')}
         </Text>
+        {busy ? <Text tone="secondary">{t('backup.phone.looking')}</Text> : null}
         <View style={styles.actions}>
-          <Button variant="primary" label={t('backup.turnOn')} onPress={() => open('setup')} />
-          <Button label={t('backup.restoreOne')} onPress={() => open('restore')} />
+          {onPhone && !hasCloud ? null : (
+            <Button
+              variant="primary"
+              label={t('backup.turnOn')}
+              onPress={hasCloud ? turnOnCloud : () => open('setup')}
+              disabled={busy}
+            />
+          )}
+          <Button label={t('backup.restoreOne')} onPress={() => open('restore')} disabled={busy} />
         </View>
       </>
     );
@@ -150,7 +203,7 @@ export function BackupCard() {
       <View style={styles.body}>
         {body}
         {showMessage ? (
-          <Text tone={message.kind === 'error' ? 'accent' : 'secondary'}>
+          <Text tone={message.kind === 'error' || message.kind === 'noCloud' ? 'accent' : 'secondary'}>
             {message.kind === 'error'
               ? t(`backup.errors.${message.code}`)
               : message.kind === 'restored'
@@ -158,7 +211,9 @@ export function BackupCard() {
                     date: restored.backupAt ? formatWhen(restored.backupAt) : '',
                     path: restored.safetyCopy ?? '',
                   })
-                : t(`backup.messages.${message.kind}`)}
+                : message.kind === 'noCloud'
+                  ? t('backup.errors.folder_missing')
+                  : t(`backup.messages.${message.kind}`)}
           </Text>
         ) : null}
         <Text variant="caption" tone="tertiary">
@@ -172,6 +227,7 @@ export function BackupCard() {
 function Overview({
   status,
   busy,
+  onKey,
   onRun,
   onRestore,
   onPassword,
@@ -180,6 +236,8 @@ function Overview({
 }: {
   status: BackupStatus;
   busy: boolean;
+  /** Shows the key this device keeps; without it, what opens the backups is the password. */
+  onKey?: () => void;
   onRun: () => void;
   onRestore: () => void;
   onPassword: () => void;
@@ -190,6 +248,8 @@ function Overview({
   const { place, last } = status;
   // The last backup from here, or the newest in the folder (from another computer, before a restore).
   const latest = last?.file ? { at: last.at, bytes: last.bytes ?? 0 } : status.backups[0];
+  // With the key at hand, a password is one more way in, not a missing one.
+  const needsPassword = status.needsPassword && !onKey;
 
   return (
     <>
@@ -199,7 +259,7 @@ function Overview({
             ? t('backup.status.in', { place: placeName(place, t) })
             : t('backup.status.inFolder', { folder: status.folder })}
         </Text>
-        {place ? (
+        {place && !onPhone ? (
           <Text variant="caption" tone="tertiary" numberOfLines={1} ellipsizeMode="middle">
             {status.folder}
           </Text>
@@ -219,7 +279,7 @@ function Overview({
           {t('backup.status.count', { count: status.backups.length })}
         </Text>
       ) : null}
-      {status.needsPassword ? <Text tone="accent">{t('backup.status.needsPassword')}</Text> : null}
+      {needsPassword ? <Text tone="accent">{t('backup.status.needsPassword')}</Text> : null}
       <View style={styles.row}>
         <Checkbox checked={status.automatic} onChange={onAutomatic} accessibilityLabel={t('backup.status.automatic')} />
         <Text onPress={() => onAutomatic(!status.automatic)} style={styles.rowText}>
@@ -229,11 +289,14 @@ function Overview({
       <View style={styles.actions}>
         <Button variant="primary" label={t('backup.actions.run')} onPress={onRun} disabled={busy || !status.available} />
         <Button label={t('backup.actions.restore')} onPress={onRestore} disabled={busy} />
-        <Button
-          label={status.needsPassword ? t('backup.actions.choosePassword') : t('backup.actions.password')}
-          onPress={onPassword}
-          disabled={busy}
-        />
+        {onKey ? <Button label={t('backup.phone.seeKey')} onPress={onKey} disabled={busy} /> : null}
+        {onKey && status.needsPassword ? null : (
+          <Button
+            label={status.needsPassword ? t('backup.actions.choosePassword') : t('backup.actions.password')}
+            onPress={onPassword}
+            disabled={busy}
+          />
+        )}
         <Button label={t('backup.actions.disable')} onPress={onDisable} disabled={busy} />
       </View>
     </>

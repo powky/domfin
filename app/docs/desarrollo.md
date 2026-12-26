@@ -17,8 +17,13 @@ npm test             # las pruebas de lo que no tiene pantalla
 
 ## Datos
 
-No hay datos de ejemplo: todo sale de los estados de cuenta importados en
-domfin-api. Sin estados, las pantallas lo dicen y llevan a importarlos.
+Todo sale de domfin-api: los estados de cuenta importados y lo que se agrega
+a mano. Sin nada, la app abre en *Empieza con Domfin* (`/start`,
+`features/start`): importar, agregar cuentas a mano, restaurar un respaldo (en
+un iPhone nuevo, el que haya en iCloud) o ver datos de ejemplo. Esos datos
+(`features/demo`) los inventa domfin-api en una base aparte (`/demo`), y una
+franja arriba de cada pantalla lo dice hasta que se sale. Importar un estado
+sale solo, para que caiga en los datos del usuario.
 
 En la web, domfin-api corre en la computadora (`EXPO_PUBLIC_API_URL`). En iOS
 y Android, la app lleva adentro el mismo código: `modules/domfin-engine`
@@ -60,6 +65,11 @@ responde a quien manda el secreto que genera al arrancar
   cuentas de los estados, con sus balances de fin de mes. Los historiales de
   préstamo no traen tasa ni plazo, así que Préstamos muestra balance y pagos,
   sin amortización.
+- Una cuenta de cualquier banco se agrega a mano (`/accounts/new`,
+  `AccountFormScreen`): banco, tipo, moneda y cuánto tiene hoy. Trae `manual`
+  en `GET /accounts`; en su página, en vez de importar, se actualiza el saldo
+  (`/accounts/edit/[id]`). Con los últimos 4 dígitos, el primer estado que se
+  importe toma su lugar.
 - *Transacciones*, *Gastos*, *Flujo de caja* y el detalle de cada cuenta salen
   del libro (`features/ledger`: `GET /ledger/movements` y
   `/ledger/categories`), que se pide una vez para todos los meses y se
@@ -169,6 +179,19 @@ responde a quien manda el secreto que genera al arrancar
   tarjetas de Configuración se montan de nuevo (`useRestored`). La clave de
   recuperación se muestra una vez; en la web se puede copiar, y en el
   teléfono se selecciona.
+- En el iPhone, los respaldos no piden nada (`features/backup/api/cloud.ts`):
+  van a la carpeta de la app en iCloud Drive (`iCloud.com.powky.domfin`, que
+  se ve en *Archivos*), y la clave, al llavero de iCloud, así que en un iPhone
+  nuevo se restaura sin escribir nada. La clave se guarda en el llavero antes
+  de que un respaldo la necesite, y ninguna reemplaza a otra: un iPhone nuevo
+  puede hacer la suya antes de que el llavero le traiga la vieja, así que se
+  prueban todas. Si iCloud ya tiene respaldos y el llavero no
+  tiene su clave, la app la pide (`BackupUnlock`) en vez de empezar otra. El
+  respaldo que toca se hace al salir de la app
+  (`OnAppEntersBackground` en el módulo), si algo cambió o pasó un día,
+  porque iOS la puede parar segundos después. En Android todavía no hay
+  respaldos automáticos; en los dos se restaura uno de otro lado eligiendo
+  sus archivos.
 - Los periodos van de enero del año pasado al mes en curso (`LEDGER_MONTHS`
   en `src/lib/period.ts`).
 - La tasa de cambio viene de `GET /rates/usd-dop`. Los ingresos, gastos,
@@ -180,10 +203,14 @@ responde a quien manda el secreto que genera al arrancar
 domfin-api solo acepta los pedidos con datos del banco desde la misma
 computadora (web o simulador).
 
-Las versiones nuevas: domfin-api pregunta a GitHub por los releases
+Las versiones nuevas: en la web, domfin-api pregunta a GitHub por los releases
 (`GET /updates`) y `features/updates` muestra el aviso en la barra lateral,
-en *Más* y en *Configuración → Acerca de Domfin*. La versión de la app es la
-de `app.json`.
+en *Más* y en *Configuración → Acerca de Domfin*. En el teléfono actualiza la
+tienda, así que nadie pregunta: ahí esa tarjeta lleva a la política de
+privacidad (`/privacy`, la misma de [PRIVACY.md](../../PRIVACY.md)), a la
+ayuda y al código. La versión de la app es la de `app.json`.
+
+Publicar en la App Store: [app-store.md](app-store.md).
 
 ## Íconos y pantalla de carga
 

@@ -74,16 +74,14 @@ Se arreglaron:
 - Gradle podía meter en el APK las clases del motor anterior.
 
 Falta para no depender de la API:
-- Respaldos en el teléfono. Hoy solo aceptan una ruta escrita a mano. Falta
-  guardarlos en iCloud Drive (el contenedor de iCloud de la app) y, en
-  Android, en la carpeta que se elija con el selector del sistema (Drive,
-  OneDrive, Dropbox), y restaurar eligiendo el archivo.
+- Respaldos automáticos en Android, en la carpeta que se elija con el selector
+  del sistema (Drive, OneDrive, Dropbox).
 - Escritorio sin servidor (por ejemplo, Wails con la web de Expo y el motor
   en el mismo proceso). La web sigue necesitando domfin-api.
 - Sincronizar entre dispositivos: hoy solo se puede restaurar, y restaurar
   reemplaza todo.
-- Builds de tienda: firma, el grupo de la app registrado en Apple, y CI o
-  EAS con Go, gomobile y el NDK.
+- La tienda de Google: firma y CI con Go, gomobile y el NDK. La App Store:
+  [app-store.md](../../docs/app-store.md).
 - Decidir si los respaldos del propio teléfono (Google e iCloud) incluyen la
   base, como pasa hoy por defecto, y si la contraseña de los PDF va al
   llavero del sistema.
@@ -95,7 +93,13 @@ Falta para no depender de la API:
 - `ios/DomfinEngineModule.swift` y
   `android/src/main/java/.../DomfinEngineModule.kt` arrancan el motor, con su
   base en *Application Support/Domfin* (iOS) o en `files/Domfin` (Android), y
-  devuelven el puerto.
+  devuelven el puerto. Antes le dicen qué dispositivo es y su zona horaria
+  (`SetDevice`), que Go no sabe en un teléfono.
+- `ios/CloudBackups.swift` es la carpeta de la app en iCloud Drive: dónde está
+  (`SetCloud`, que cambia si se cierra la sesión) y traer los respaldos que
+  un iPhone nuevo solo conoce de nombre. `ios/BackupKey.swift` guarda las claves
+  que los abren en el llavero de iCloud. Al salir de la app, el módulo pide un
+  momento a iOS y llama a `Leave`, que hace el respaldo que toque.
 - `src/services/api/client.ts` usa ese puerto cuando la app trae el módulo.
 - Con el módulo, los textos que hablan de domfin-api o de la computadora
   cambian por los de `src/i18n/locales/<idioma>/phone.ts`.

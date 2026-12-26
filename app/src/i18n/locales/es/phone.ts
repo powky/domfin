@@ -1,5 +1,5 @@
 import type { phone as en } from '../en/phone';
-import type { Translation } from '../types';
+import { plural, type Translation } from '../types';
 
 export const phone = {
   common: {
@@ -71,14 +71,28 @@ export const phone = {
   },
   updates: {
     api: 'Motor',
-    howTo: 'Para actualizar, baja la versión nueva (git pull) en tu computadora y vuelve a instalar la app, como dice el README.',
   },
   backup: {
     where: {
       otherHint: 'La ruta completa de una carpeta en este dispositivo.',
-      none: 'En el teléfono, Domfin todavía no puede guardar respaldos en iCloud Drive, Google Drive, Dropbox ni OneDrive: eso llega en una próxima versión.',
+      none: 'Domfin no encontró tu iCloud Drive.',
+    },
+    status: {
+      unavailable:
+        'Domfin no encuentra tu iCloud Drive. En Ajustes → tu nombre → iCloud, revisa que iniciaste sesión y que Domfin puede usar iCloud Drive.',
+      automatic: 'Respaldar automáticamente: al salir de Domfin con algo nuevo, y cada día',
+      ...plural('count', '{{count}} respaldo en iCloud', '{{count}} respaldos en iCloud'),
+    },
+    actions: {
+      disableConfirm: '¿Apagar los respaldos? Los que hiciste se quedan en iCloud Drive.',
+    },
+    messages: {
+      disabled: 'Apagaste los respaldos. Los que hiciste se quedan en iCloud Drive.',
+      restored: 'Restauraste el respaldo del {{date}}. Domfin guardó una copia de tus datos de antes en este dispositivo.',
     },
     restore: {
+      empty: 'Ahí no hay respaldos de Domfin.',
+      noKey: 'Ábrelo con tu clave de recuperación: su contraseña solo funciona junto al archivo domfin-clave.age.',
       warning:
         'Restaurar reemplaza todos tus datos por los del respaldo. Antes, Domfin guarda una copia de tus datos actuales en este dispositivo.',
     },
@@ -86,6 +100,10 @@ export const phone = {
       store_unavailable: 'Domfin no pudo abrir tus datos. Cierra la app y vuelve a abrirla.',
       backup_failed: 'Algo salió mal. Vuelve a intentarlo.',
       offline: 'Algo salió mal. Cierra la app y vuelve a abrirla.',
+      folder_missing:
+        'Domfin no encuentra tu iCloud Drive. En Ajustes → tu nombre → iCloud, revisa que iniciaste sesión y que Domfin puede usar iCloud Drive.',
+      bad_file: 'Eso no es un respaldo de Domfin: elige un archivo domfin-….age.',
+      newer_version: 'Ese respaldo viene de un Domfin más nuevo. Actualiza la app primero.',
     },
   },
 } satisfies Translation<typeof en>;

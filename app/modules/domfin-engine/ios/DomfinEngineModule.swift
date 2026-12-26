@@ -1,5 +1,6 @@
 import DomfinEngine
 import ExpoModulesCore
+import UIKit
 
 // Runs Domfin's engine (api/mobile, built with gomobile) inside the app:
 // the same API as domfin-api, on a port of 127.0.0.1.
@@ -13,14 +14,74 @@ public class DomfinEngineModule: Module {
       let support = try FileManager.default.url(
         for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
       let dataDir = support.appendingPathComponent("Domfin", isDirectory: true)
+      MobileSetDevice(deviceName, TimeZone.current.secondsFromGMT())
       var port = 0
       var error: NSError?
       guard MobileStart(dataDir.path, &port, &error) else {
         throw error ?? EngineDidNotStart()
       }
+      // Aside, since the first time takes a moment: the engine's automatic
+      // backups need the folder before their first minute.
+      DispatchQueue.global(qos: .utility).async { _ = tellCloud() }
       return ["port": port, "token": MobileToken()]
     }
+
+    // Tells the engine where Domfin's folder in iCloud Drive is now, and
+    // answers whether there's one.
+    AsyncFunction("refreshCloud") { () -> Bool in
+      tellCloud()
+    }
+
+    // Brings the backups in iCloud Drive to this device, and answers how
+    // many there are.
+    AsyncFunction("findBackups") { () async -> Int in
+      await Task.detached { _ = tellCloud() }.value
+      return await CloudBackups.download(timeout: 45)
+    }
+
+    AsyncFunction("readBackupKeys") { () throws -> [String] in
+      try BackupKey.all()
+    }
+
+    AsyncFunction("saveBackupKey") { (key: String) throws in
+      try BackupKey.save(key)
+    }
+
+    // iOS may stop the app seconds after it leaves the screen: the backup
+    // that's due happens now, in the time iOS gives to finish something.
+    OnAppEntersBackground {
+      let application = UIApplication.shared
+      var task = UIBackgroundTaskIdentifier.invalid
+      let end = {
+        guard task != .invalid else { return }
+        application.endBackgroundTask(task)
+        task = .invalid
+      }
+      task = application.beginBackgroundTask(withName: "Domfin backup", expirationHandler: end)
+      DispatchQueue.global(qos: .userInitiated).async {
+        _ = tellCloud()
+        MobileLeave()
+        DispatchQueue.main.async(execute: end)
+      }
+    }
   }
+}
+
+/// Tells the engine where the folder in iCloud is, and whether there's one.
+private func tellCloud() -> Bool {
+  let folder = CloudBackups.folder()
+  MobileSetCloud(folder?.path)
+  return folder != nil
+}
+
+/// What this is, for its backups' names. Not UIDevice, which wants the main
+/// thread: "iPad14,1", or the simulated one's in a simulator.
+private var deviceName: String {
+  var system = utsname()
+  uname(&system)
+  let machine = withUnsafeBytes(of: &system.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+  let model = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? machine
+  return model.hasPrefix("iPad") ? "ipad" : "iphone"
 }
 
 struct EngineDidNotStart: Error {}

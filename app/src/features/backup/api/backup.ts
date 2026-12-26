@@ -1,22 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { ApiError, apiDelete, apiGet, apiSend } from '@/services/api/client';
+import { apiDelete, apiGet, apiPostForm, apiSend } from '@/services/api/client';
 
-import { backupErrorCodes, type BackupErrorCode, type BackupFile, type BackupPlace, type BackupStatus, type Unlock } from '../types';
+import { DomfinCloud } from '../../../../modules/domfin-engine';
+import type { BackupFile, BackupListing, BackupPlace, BackupStatus, Unlock } from '../types';
+import { keepBackupKey } from './cloud';
 import { markRestored } from './restored';
-
-/** The code of a failed call: domfin-api's, or `offline` when it didn't answer. */
-export function backupErrorOf(error: unknown): BackupErrorCode {
-  if (!(error instanceof ApiError)) return 'offline';
-  try {
-    const { error: code } = JSON.parse(error.message) as { error?: string };
-    const known = backupErrorCodes.find((candidate) => candidate === code);
-    if (known) return known;
-  } catch {
-    // Not JSON: domfin-api failed some other way.
-  }
-  return 'backup_failed';
-}
 
 type State = { status: 'loading' | 'ready' | 'offline'; backup: BackupStatus | null };
 
@@ -25,7 +14,9 @@ export function useBackup() {
   const [state, setState] = useState<State>({ status: 'loading', backup: null });
   const refresh = useCallback(
     () =>
-      apiGet<BackupStatus>('/backup')
+      // On an iPhone, first whether iCloud is there: the user can sign out of it at any moment.
+      Promise.resolve(DomfinCloud?.refreshCloud())
+        .then(() => apiGet<BackupStatus>('/backup'))
         .then((backup) => setState({ status: 'ready', backup }))
         .catch(() => setState((current) => ({ ...current, status: 'offline' }))),
     [],
@@ -59,12 +50,13 @@ export function useBackup() {
   };
 }
 
-/** The cloud folders on the computer domfin-api runs on. */
+/** The cloud folders on the computer domfin-api runs on; on an iPhone, Domfin's own in iCloud Drive. */
 export function useBackupPlaces() {
   const [places, setPlaces] = useState<BackupPlace[] | null>(null);
   useEffect(() => {
     let active = true;
-    apiGet<{ places: BackupPlace[] }>('/backup/places')
+    Promise.resolve(DomfinCloud?.refreshCloud())
+      .then(() => apiGet<{ places: BackupPlace[] }>('/backup/places'))
       .then((answer) => active && setPlaces(answer.places))
       .catch(() => active && setPlaces([]));
     return () => {
@@ -74,17 +66,41 @@ export function useBackupPlaces() {
   return places;
 }
 
-/** The backups in a folder, newest first, and whether the key file is there. */
-export function listBackups(folder: string) {
-  return apiGet<{ backups: BackupFile[]; hasKey: boolean }>(`/backup/files?folder=${encodeURIComponent(folder)}`);
+/** The backups in a folder. An iPhone brings the ones in iCloud first. */
+export async function listBackups(folder: string) {
+  await DomfinCloud?.findBackups();
+  return apiGet<BackupListing>(`/backup/files?folder=${encodeURIComponent(folder)}`);
 }
 
-/** Replaces all of domfin-api's data with a backup's, then has the app read it again. */
-export async function restoreBackup(folder: string, backup: BackupFile, unlock: Unlock) {
+/**
+ * Lets the user pick a backup's files (the backup and, to open it with its
+ * password, domfin-clave.age), wherever they are: Files on a phone also shows
+ * Google Drive, Dropbox and OneDrive. Answers where they wait, or null when
+ * nothing was picked.
+ */
+export async function pickBackup(): Promise<BackupListing | null> {
+  const { getDocumentAsync } = await import('expo-document-picker');
+  const picked = await getDocumentAsync({ type: '*/*', multiple: true, base64: false });
+  if (picked.canceled) return null;
+  const form = new FormData();
+  for (const { uri, name, mimeType, file } of picked.assets) {
+    if (file) form.append('files', file, name);
+    else form.append('files', { uri, name, type: mimeType ?? 'application/octet-stream' } as unknown as Blob);
+  }
+  return apiPostForm<BackupListing>('/backup/files', form);
+}
+
+/**
+ * Replaces all of domfin-api's data with a backup's, then has the app read
+ * it again. `ours` when it's from this device's own folder in iCloud: what
+ * opened it is then the key to keep. Another folder's key is another one.
+ */
+export async function restoreBackup(folder: string, backup: BackupFile, unlock: Unlock, { ours = false } = {}) {
   const { safetyCopy } = await apiSend<{ safetyCopy: string }>('POST', '/backup/restore', {
     folder,
     file: backup.file,
     ...unlock,
   });
+  if (ours) await keepBackupKey(unlock).catch(() => undefined);
   await markRestored(backup.at, safetyCopy);
 }

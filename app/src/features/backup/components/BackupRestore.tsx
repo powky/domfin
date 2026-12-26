@@ -6,19 +6,22 @@ import { StyleSheet } from 'react-native-unistyles';
 import { Button, SegmentedControl, Text, TextField } from '@/components/ui';
 import { Field } from '@/features/ledger';
 
-import { backupErrorOf, listBackups, restoreBackup, useBackupPlaces } from '../api/backup';
+import { listBackups, pickBackup, restoreBackup, useBackupPlaces } from '../api/backup';
+import { hasCloud, onPhone, openWithKeychain, useHasBackupKeys } from '../api/cloud';
+import { backupErrorOf } from '../lib/errors';
 import { formatSize, formatWhen, placeName } from '../lib/format';
-import type { BackupErrorCode, BackupFile, BackupStatus } from '../types';
+import type { BackupErrorCode, BackupListing, BackupStatus, Unlock } from '../types';
 import { OTHER } from './BackupSetup';
 import { ChoiceList, type Choice } from './ChoiceList';
 import { SecretField } from './PasswordFields';
 
-type Listing = { backups: BackupFile[]; hasKey: boolean } | 'missing';
+type Listing = BackupListing | 'missing';
 
 /**
  * Brings a backup back: from this computer's backup folder, another cloud
  * folder with Domfin's backups (a new computer) or any folder, opened with
- * the password or the recovery key.
+ * the password or the recovery key. On a phone, from iCloud, opened with the
+ * key in its keychain, or from files the user picks.
  */
 export function BackupRestore({
   status,
@@ -40,21 +43,36 @@ export function BackupRestore({
   const [secret, setSecret] = useState('');
   const [error, setError] = useState<BackupErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
+  // The keychain's key opens what's in iCloud, unless it turns out it doesn't.
+  const hasKeys = useHasBackupKeys();
+  const [keysFailed, setKeysFailed] = useState(false);
 
+  // An iPhone starts with iCloud, once it's known to be there.
+  const loading = onPhone && (places === null || hasKeys === undefined);
   const current = status?.configured ? status.folder : undefined;
   const sources: Choice<string>[] = [
-    ...(current ? [{ value: current, label: t('backup.restore.current'), detail: current }] : []),
+    ...(current && !onPhone ? [{ value: current, label: t('backup.restore.current'), detail: current }] : []),
     ...(places ?? [])
-      .filter((place) => place.hasBackups && place.folder !== current)
-      .map((place) => ({ value: place.folder, label: placeName(place, t), detail: place.folder })),
-    { value: OTHER, label: t('backup.where.other') },
+      // What iCloud has may not have reached this iPhone yet: it's looked for once chosen.
+      .filter((place) => onPhone || (place.hasBackups && place.folder !== current))
+      .map((place) => ({
+        value: place.folder,
+        label: placeName(place, t),
+        detail: onPhone ? undefined : place.folder,
+      })),
+    onPhone
+      ? { value: OTHER, label: t('backup.phone.pick'), detail: t('backup.phone.pickDetail') }
+      : { value: OTHER, label: t('backup.where.other') },
   ];
   const value = source ?? sources[0].value;
   const folder = value === OTHER ? searched : value;
   const listing = folder ? listings[folder] : undefined;
 
+  const ours = hasCloud && value !== OTHER;
+
   useEffect(() => {
-    if (!folder) return;
+    // Picked files come with their listing.
+    if (!folder || (onPhone && value === OTHER)) return;
     let active = true;
     listBackups(folder)
       .then((answer) => active && setListings((known) => ({ ...known, [folder]: answer })))
@@ -62,28 +80,56 @@ export function BackupRestore({
     return () => {
       active = false;
     };
-  }, [folder]);
+  }, [folder, value]);
 
   const backups = listing && listing !== 'missing' ? listing.backups : [];
   const backup = backups.find((candidate) => candidate.file === picked) ?? backups[0];
   // Without the key file next to them, only the recovery key opens them.
   const unlockWith = listing && listing !== 'missing' && !listing.hasKey ? 'recoveryKey' : method;
+  const byKeychain = ours && hasKeys === true && !keysFailed;
+  const unlock: Unlock | null =
+    secret === '' ? null : unlockWith === 'password' ? { password: secret } : { recoveryKey: secret };
+  const ready = !busy && folder !== '' && backup !== undefined && (byKeychain || unlock !== null);
 
   const submit = () => {
-    if (busy || !folder || !backup || secret === '') return;
+    if (!ready || !backup) return;
     setBusy(true);
-    restoreBackup(folder, backup, unlockWith === 'password' ? { password: secret } : { recoveryKey: secret })
-      .then(onRestored)
+    const restore = (by: Unlock) => restoreBackup(folder, backup, by, { ours });
+    const restoring = byKeychain
+      ? openWithKeychain(restore).then((opened) => {
+          if (opened) return true;
+          // Made with another key: the user has to give it.
+          setKeysFailed(true);
+          setError('wrong_key');
+          return false;
+        })
+      : restore(unlock as Unlock).then(() => true);
+    restoring
+      .then((restored) => (restored ? onRestored() : setBusy(false)))
       .catch((reason) => {
         setError(backupErrorOf(reason));
         setBusy(false);
       });
+  };
+  const pick = () => {
+    setBusy(true);
+    setError(null);
+    pickBackup()
+      .then((found) => {
+        if (!found) return;
+        setListings((known) => ({ ...known, [found.folder]: found }));
+        setSearched(found.folder);
+        setPicked(null);
+      })
+      .catch((reason) => setError(backupErrorOf(reason)))
+      .finally(() => setBusy(false));
   };
   const change = (next: () => void) => {
     next();
     setError(null);
   };
 
+  if (loading) return <Text tone="secondary">{t('backup.loading')}</Text>;
   return (
     <View style={styles.form}>
       <Field label={t('backup.restore.from')}>
@@ -94,7 +140,13 @@ export function BackupRestore({
           accessibilityLabel={t('backup.restore.from')}
         />
       </Field>
-      {value === OTHER ? (
+      {value === OTHER && onPhone ? (
+        <Field label={t('backup.phone.files')} hint={t('backup.phone.filesHint')}>
+          <View style={styles.search}>
+            <Button label={t('backup.phone.choose')} onPress={pick} disabled={busy} />
+          </View>
+        </Field>
+      ) : value === OTHER ? (
         <Field label={t('backup.where.other')} hint={t('backup.where.otherHint')}>
           <View style={styles.search}>
             <TextField
@@ -128,13 +180,14 @@ export function BackupRestore({
                   date: formatWhen(candidate.at),
                   size: formatSize(candidate.bytes, t),
                 }),
+                detail: candidate.device ? t(`backup.devices.${candidate.device}`) : undefined,
               }))}
               value={backup?.file ?? null}
               onChange={(next) => change(() => setPicked(next))}
               accessibilityLabel={t('backup.restore.pick')}
             />
           </Field>
-          {listing.hasKey ? (
+          {byKeychain ? null : listing.hasKey ? (
             <Field label={t('backup.restore.unlock')}>
               <SegmentedControl
                 options={[
@@ -154,13 +207,15 @@ export function BackupRestore({
           ) : (
             <Text tone="secondary">{t('backup.restore.noKey')}</Text>
           )}
-          <SecretField
-            label={unlockWith === 'password' ? t('backup.password.label') : t('backup.recovery.label')}
-            value={secret}
-            onChange={(next) => change(() => setSecret(next))}
-            onSubmit={submit}
-            placeholder={unlockWith === 'recoveryKey' ? t('backup.recovery.placeholder') : undefined}
-          />
+          {byKeychain ? null : (
+            <SecretField
+              label={unlockWith === 'password' ? t('backup.password.label') : t('backup.recovery.label')}
+              value={secret}
+              onChange={(next) => change(() => setSecret(next))}
+              onSubmit={submit}
+              placeholder={unlockWith === 'recoveryKey' ? t('backup.recovery.placeholder') : undefined}
+            />
+          )}
           <Text variant="caption" tone="tertiary">
             {t('backup.restore.warning')}
           </Text>
@@ -172,7 +227,7 @@ export function BackupRestore({
           variant="primary"
           label={t('backup.restore.confirm')}
           onPress={submit}
-          disabled={busy || !backup || secret === ''}
+          disabled={!ready}
         />
         <Button label={t('backup.cancel')} onPress={onCancel} disabled={busy} />
       </View>
