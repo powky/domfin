@@ -109,6 +109,9 @@ Falta para no depender de la API:
 - Si la base no abre, el motor arranca igual, y `/store` le dice a la app por
   qué y le deja intentarlo otra vez o empezar una vacía sin borrar la anterior
   (ver [endpoints.md](../../../api/docs/endpoints.md#store)).
+- `Start` vuelve a escuchar cada vez que se llama, en el mismo puerto si nadie
+  lo tomó: iOS le quita el suyo a una app suspendida y el motor no se entera
+  (`Accept` se queda esperando). Por eso la app lo llama al volver.
 - Del bloqueo de la app, el módulo pone lo que JavaScript no puede:
   `ios/PrivacyCover.swift` tapa la app cuando no está al frente
   (`setPrompting` avisa que lo que hay encima es Face ID), y `clock` da un

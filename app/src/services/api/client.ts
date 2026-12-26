@@ -61,13 +61,14 @@ async function apiFetch(path: string, init: Init) {
   return response;
 }
 
-// Back from the background, the system may have closed the engine's socket:
-// starting it opens it again, on the same port if nobody took it.
+// iOS takes the engine's socket away while the app is suspended, and nothing
+// says so: whatever comes first when it's back starts the engine again, which
+// listens anew. Forgotten as it leaves and not as it returns, since a share
+// can come before the app is active.
 if (DomfinEngine) {
   AppState.addEventListener('change', (state) => {
-    if (state !== 'active') return;
-    reconnect();
-    apiBase().catch(() => undefined);
+    if (state === 'background') reconnect();
+    else if (state === 'active') apiBase().catch(() => undefined);
   });
 }
 

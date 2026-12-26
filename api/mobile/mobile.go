@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/subtle"
+	"errors"
 	"fmt"
 	"log"
 	"net"
@@ -24,14 +25,14 @@ import (
 )
 
 var (
-	mu       sync.Mutex
-	api      *server.API
-	handler  http.Handler
-	port     int
-	lastPort int
-	token    string
-	device   string
-	vault    Vault
+	mu      sync.Mutex
+	api     *server.API
+	handler http.Handler
+	port    int // the last one it listened on
+	serving net.Listener
+	token   string
+	device  string
+	vault   Vault
 
 	cloudMu sync.Mutex
 	cloud   string
@@ -94,14 +95,12 @@ func Leave() {
 }
 
 // Start opens the database in dataDir, created if missing, and serves the
-// API on 127.0.0.1. It returns the port, the same one while it serves.
-// Requests need Token.
+// API on 127.0.0.1. Again, it only listens anew: the app calls it each time
+// it comes back. It returns the port, the same one unless another app took
+// it meanwhile. Requests need Token.
 func Start(dataDir string) (int, error) {
 	mu.Lock()
 	defer mu.Unlock()
-	if port != 0 {
-		return port, nil
-	}
 	began := time.Now()
 	if handler == nil {
 		if err := ownTemp(dataDir, os.Getenv, os.Setenv); err != nil {
@@ -120,17 +119,20 @@ func Start(dataDir string) (int, error) {
 		})
 		handler = timed(authorized(token, api))
 	}
-	// Back from the background, iOS may have closed the socket: the same
-	// port again keeps the app's address valid.
-	listener, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", lastPort))
-	if err != nil && lastPort != 0 {
+	// iOS takes the sockets of a suspended app away, and nothing says so:
+	// this one would go on waiting for requests that can't get in.
+	if serving != nil {
+		serving.Close()
+		serving = nil
+	}
+	listener, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port))
+	if err != nil && port != 0 {
 		listener, err = net.Listen("tcp", "127.0.0.1:0")
 	}
 	if err != nil {
 		return 0, err
 	}
-	port = listener.Addr().(*net.TCPAddr).Port
-	lastPort = port
+	serving, port = listener, listener.Addr().(*net.TCPAddr).Port
 	go serve(listener)
 	log.Printf("motor de Domfin %s: en 127.0.0.1:%d, listo en %s", version.Version, port, time.Since(began).Round(time.Millisecond))
 	return port, nil
@@ -180,11 +182,9 @@ func authorized(token string, next http.Handler) http.Handler {
 }
 
 func serve(listener net.Listener) {
-	err := http.Serve(listener, handler)
-	log.Printf("motor de Domfin: dejó de escuchar: %v", err)
-	mu.Lock()
-	port = 0
-	mu.Unlock()
+	if err := http.Serve(listener, handler); !errors.Is(err, net.ErrClosed) {
+		log.Printf("motor de Domfin: dejó de escuchar: %v", err)
+	}
 }
 
 // timed logs each request with how long it took, to see how the engine

@@ -3,8 +3,10 @@ package mobile
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -224,5 +226,59 @@ func TestWriteSamples(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dir, name), data, 0o644); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+// The app starts the engine each time it comes back, because iOS takes the
+// sockets of a suspended app away without the engine finding out.
+func TestStartListensAnew(t *testing.T) {
+	dir := t.TempDir()
+	first, err := Start(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	answers := func(port int) error {
+		conn, err := net.DialTimeout("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(port)), time.Second)
+		if err != nil {
+			return err
+		}
+		conn.Close()
+		res := call(t, "GET", "http://127.0.0.1:"+strconv.Itoa(port)+"/accounts", "", nil)
+		res.Body.Close()
+		if res.StatusCode != http.StatusOK {
+			return errors.New(res.Status)
+		}
+		return nil
+	}
+	lose := func() {
+		mu.Lock()
+		serving.Close()
+		mu.Unlock()
+	}
+
+	lose()
+	if answers(first) == nil {
+		t.Fatal("it still answers without its socket")
+	}
+	again, err := Start(dir)
+	if err != nil || again != first {
+		t.Fatalf("Start again = %d, %v; want the same port, %d", again, err, first)
+	}
+	if err := answers(again); err != nil {
+		t.Errorf("after starting again: %v", err)
+	}
+
+	lose()
+	other, err := net.Listen("tcp", net.JoinHostPort("127.0.0.1", strconv.Itoa(first)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	moved, err := Start(dir)
+	if err != nil || moved == first {
+		t.Fatalf("with the port taken by another app, Start = %d, %v; want another port", moved, err)
+	}
+	if err := answers(moved); err != nil {
+		t.Errorf("on the new port: %v", err)
 	}
 }
