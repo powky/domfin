@@ -8,7 +8,7 @@ import { Screen } from '@/components/Screen';
 import { Button, Card, Text } from '@/components/ui';
 import { SUPPORT_URL } from '@/features/updates';
 
-const SECTIONS = ['short', 'data', 'backups', 'network', 'bank', 'diagnostics', 'control', 'contact'] as const;
+const SECTIONS = ['short', 'data', 'backups', 'lock', 'network', 'bank', 'diagnostics', 'control', 'contact'] as const;
 
 /** The app's privacy policy, which the App Store asks to have inside the app too. */
 export function PrivacyPolicyScreen() {

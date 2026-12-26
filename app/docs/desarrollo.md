@@ -18,12 +18,21 @@ npm test             # las pruebas de lo que no tiene pantalla
 ## Datos
 
 Todo sale de domfin-api: los estados de cuenta importados y lo que se agrega
-a mano. Sin nada, la app abre en *Empieza con Domfin* (`/start`,
+a mano. Sin nada, la primera vez la app abre en la bienvenida (`/welcome`, sin
+la barra de pestañas) y después en *Empieza con Domfin* (`/start`,
 `features/start`): importar, agregar cuentas a mano, restaurar un respaldo (en
-un iPhone nuevo, el que haya en iCloud) o ver datos de ejemplo. Esos datos
+un iPhone nuevo, el que haya en iCloud, que se busca desde la bienvenida) o ver
+datos de ejemplo. Esos datos
 (`features/demo`) los inventa domfin-api en una base aparte (`/demo`), y una
 franja arriba de cada pantalla lo dice hasta que se sale. Importar un estado
 sale solo, para que caiga en los datos del usuario.
+
+Con los primeros datos, *Flujo de caja* muestra los *Primeros pasos*
+(`FirstSteps`, con la lista en `lib/steps.ts`): activar los respaldos, el
+bloqueo y los gastos fijos, o el primer gasto si las cuentas son a mano. Se
+van cuando están todos o cuando se ocultan, y no vuelven. Para ver otra vez la
+bienvenida o los pasos, borra `domfin.welcomed` y `domfin.firstSteps` del
+almacenamiento del navegador, o la app en el teléfono.
 
 En la web, domfin-api corre en la computadora (`EXPO_PUBLIC_API_URL`). En iOS
 y Android, la app lleva adentro el mismo código: `modules/domfin-engine`
@@ -54,7 +63,10 @@ responde a quien manda el secreto que genera al arrancar
   `application/zip`. La hoja de compartir abre la app en
   `domfin://expo-sharing`, que `app/+native-intent.ts` manda a `/imports`, y
   `useSharedStatements` pasa los archivos a la cola (también
-  cuando la app abre o vuelve al frente). Hace falta un development build
+  cuando la app abre o vuelve al frente). `expo-sharing` guarda una copia de
+  cada archivo, y olvidar lo compartido las borra: `api/shared.ts` lo hace
+  cuando la cola termina y no queda nada que reintentar (un PDF que espera su
+  contraseña, por ejemplo). Hace falta un development build
   nuevo. En iOS, la extensión y la app comparten el grupo
   `group.com.powky.domfin`, que en un teléfono de verdad tiene que estar
   registrado en tu equipo de Apple (con la firma automática, Xcode lo
@@ -192,6 +204,23 @@ responde a quien manda el secreto que genera al arrancar
   porque iOS la puede parar segundos después. En Android todavía no hay
   respaldos automáticos; en los dos se restaura uno de otro lado eligiendo
   sus archivos.
+- El *Bloqueo* (`features/lock`, en *Configuración*, solo en el teléfono)
+  pide Face ID, Touch ID o el código para abrir Domfin, y otra vez al volver:
+  enseguida o después de 1, 5 o 15 minutos. Se guarda en el dispositivo, no en
+  la base ni en los respaldos. `LockGate` envuelve toda la app en
+  `app/_layout.tsx`: nada se monta antes del primer desbloqueo; después, la app
+  sigue montada (nadie pierde lo que escribía) pero invisible, tapada por
+  `LockScreen`, que se ve igual que la pantalla de carga. Cuándo se bloquea y
+  cuándo pregunta está en `lib/lock.ts`, sin React Native y con pruebas. Un
+  teléfono al que le quitaron el código no deja a nadie afuera. En Android, lo
+  que sale de la app para volver (el selector de archivos) va dentro de
+  `runErrand`, para que no la bloquee.
+- Con o sin bloqueo, los montos no se ven en el selector de apps. En el iPhone
+  los tapa una ventana nativa con la pantalla de carga
+  (`modules/domfin-engine/ios/PrivacyCover.swift`) cada vez que la app deja de
+  estar al frente: iOS le toma la foto justo al salir, y JavaScript puede
+  llegar tarde. En Android 13 o más nuevo, la tarjeta sale en blanco; antes no
+  se puede sin bloquear también las capturas de pantalla.
 - Los periodos van de enero del año pasado al mes en curso (`LEDGER_MONTHS`
   en `src/lib/period.ts`).
 - La tasa de cambio viene de `GET /rates/usd-dop`. Los ingresos, gastos,
@@ -234,8 +263,9 @@ vista previa del repositorio cuando se comparte su enlace: se sube a mano en
 GitHub, en *Settings → General → Social preview*.
 
 La pantalla de carga sigue hasta que el layout raíz tiene las fuentes, el
-idioma, la moneda y la preferencia de montos; después `_layout.tsx` la
-esconde. Los íconos y la pantalla de carga cambian con un development build
+idioma, la moneda, la preferencia de montos y si la app abre bloqueada;
+después `_layout.tsx` la esconde. Si cambia el tamaño del logo ahí, cambia
+también el de `LockScreen`, que la continúa. Los íconos y la pantalla de carga cambian con un development build
 nuevo; los de la web, al recargarla.
 
 ## Arquitectura

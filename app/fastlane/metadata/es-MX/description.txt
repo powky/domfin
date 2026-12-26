@@ -4,6 +4,7 @@ TUS DATOS SON TUYOS
 • No hay que crear una cuenta. No hay anuncios ni rastreadores.
 • Todo se guarda y se procesa en tu iPhone. Domfin no tiene servidores.
 • Respaldos automáticos en tu iCloud Drive, cifrados con una clave que solo tienes tú.
+• Bloqueo con Face ID, Touch ID o tu código, y tus montos siempre tapados al cambiar de app.
 • Domfin no se conecta con tu banco, no pide tu contraseña de banca en línea y no mueve dinero.
 
 DOS FORMAS DE EMPEZAR

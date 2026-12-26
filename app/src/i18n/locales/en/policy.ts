@@ -2,7 +2,7 @@
 export const policy = {
   policy: {
     title: 'Privacy policy',
-    updated: 'December 25, 2026',
+    updated: 'December 26, 2026',
     back: 'Settings',
     sections: {
       short: {
@@ -11,11 +11,15 @@ export const policy = {
       },
       data: {
         title: 'What Domfin keeps, and where',
-        body: 'What you import or write down (accounts, transactions, balances, loans, pay stubs), your settings and the password of your PDFs are kept on your device, in the app’s own storage, which other apps can’t open. The PDFs are read on the device: Domfin doesn’t keep them, and the temporary copies used to read them are the system’s to erase.',
+        body: 'What you import or write down (accounts, transactions, balances, loans, pay stubs) and your settings are kept on your device, in the app’s own storage, which other apps can’t open. The password of your PDFs goes apart, encrypted, in your keychain. The PDFs are read on the device: Domfin doesn’t keep them, and the temporary copies used to read them are erased when it’s done or by the system.',
       },
       backups: {
         title: 'Backups',
         body: 'If you turn them on, Domfin leaves encrypted copies of your data in your own iCloud Drive. The key that opens them is in your iCloud Keychain and is only yours: neither Apple nor Domfin can read them. Apart from that, the backup your iPhone makes of itself, if you use it, includes the app’s data like any other app’s; Apple protects it under its own policy.',
+      },
+      lock: {
+        title: 'Face ID and Touch ID',
+        body: 'If you turn the lock on, it’s your device that recognizes you. It only tells Domfin whether it’s you: Domfin never sees nor keeps your face or your fingerprint.',
       },
       network: {
         title: 'When it uses the internet',
@@ -31,7 +35,7 @@ export const policy = {
       },
       control: {
         title: 'How to erase your data',
-        body: 'Deleting the app erases everything it keeps on the device. Backups stay in your iCloud Drive, in the Domfin folder, until you delete them, and their key, in your keychain.',
+        body: 'Deleting the app erases your data from the device. Backups stay in your iCloud Drive, in the Domfin folder, until you delete them. Their key and the password of your PDFs stay in your keychain, so a new iPhone doesn’t ask you for them; if you’d rather not leave the password there, forget it in Settings before you delete the app.',
       },
       contact: {
         title: 'Questions',

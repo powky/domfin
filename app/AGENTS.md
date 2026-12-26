@@ -38,6 +38,9 @@ documentación de la versión instalada
 - Unistyles, `expo-document-picker` y `expo-splash-screen` traen código
   nativo: no funcionan en Expo Go, y un development build anterior a una
   dependencia nativa nueva hay que volver a compilarlo.
+- Desde Xcode 27, iOS cierra al abrir las apps que no usan escenas. Expo 57 las
+  activa con `enableSceneSupport` (`expo-build-properties`, en `app.json`): no
+  lo quites hasta pasar a Expo 58, que las trae.
 - Publicar en la App Store: `docs/app-store.md`. La política de privacidad
   está en `i18n/locales/*/policy.ts` y en `../PRIVACY.md`: si cambia lo que la
   app guarda o a dónde se conecta, cambian las dos, con su fecha.
@@ -56,7 +59,8 @@ Android, `client.ts` le habla al motor que la app lleva adentro
 | Importar estados | `POST /statements/import`, `GET /statements/coverage` |
 | Cuentas, Patrimonio neto, Préstamos | `GET /accounts` (`features/accounts`, `useLiveAccounts`) |
 | Cuentas agregadas a mano | `POST /accounts`, `PUT` y `DELETE /accounts/{id}` (`features/accounts/api/manualAccounts.ts`) |
-| Empieza con Domfin y los datos de ejemplo | `/demo` (`features/start`, `features/demo`) |
+| Bienvenida, Empieza con Domfin, Primeros pasos y los datos de ejemplo | `/demo` (`features/start`, `features/demo`) |
+| Bloqueo (Configuración) | El dispositivo: nada va a domfin-api (`features/lock`) |
 | Transacciones, Gastos, Flujo de caja, detalle de cuenta | El libro: `GET /ledger/movements` y `/ledger/categories` (`features/ledger`, `useLedger`) |
 | Lo que se agrega a mano y lo marcado como revisado u oculto (Transacciones) | `POST` y `DELETE /ledger/movements`, `PUT /ledger/marks` (`features/ledger/api/movements.ts`) |
 | Tasa de cambio (Configuración, sidebar) | `GET /rates/usd-dop` |

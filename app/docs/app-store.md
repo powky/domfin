@@ -4,6 +4,10 @@ La app se compila y se firma en una Mac con Xcode 27.1 o más nuevo, Go y
 [fastlane](https://fastlane.tools) (`brew install fastlane`). Nada pasa por
 los servidores de Expo.
 
+Con ese Xcode, iOS cierra al abrir cualquier app que no use escenas. Expo 57 no
+las trae en su plantilla: las activa `enableSceneSupport`, de
+`expo-build-properties` en `app.json`. Con Expo 58 sobra, y se puede quitar.
+
 ## La primera vez
 
 1. **Credenciales.** Agrega a `app/.env` tu equipo de Apple y una clave de
@@ -60,8 +64,21 @@ los servidores de Expo.
 
 ## Qué probar en un iPhone de verdad
 
-iCloud y el llavero no se pueden probar bien en un simulador:
+iCloud, el llavero y Face ID no se pueden probar bien en un simulador:
 
+- **Que abra**: desde TestFlight, con la app cerrada del todo. Lo que falla
+  con un Xcode nuevo falla ahí, no al compilar.
+- **Bienvenida**: la primera vez sale la portada; *Empezar* lleva a *Empieza
+  con Domfin*. Con datos, *Flujo de caja* muestra los *Primeros pasos*.
+- **Bloqueo**: actívalo en *Configuración → Bloqueo*. Cierra la app y ábrela:
+  pide Face ID sobre el logo y no se ve ningún monto antes. Cancela: queda el
+  botón. Sal a otra app y vuelve. Falla Face ID a propósito: tiene que ofrecer
+  el código. Con *Después de 1 minuto*, volver antes no pide nada. Prueba
+  también con un menú abierto (el de un filtro) y con el teclado arriba.
+- **Tapa**: con y sin bloqueo, abre el selector de apps y baja el Centro de
+  control desde Flujo de caja: sale el logo, nunca los montos.
+- **Contraseña de los PDF**: guárdala, borra la app e instálala de nuevo:
+  *Configuración* tiene que decir que hay una guardada.
 - **Respaldos**: *Configuración → Respaldos → Activar respaldos*. En *Archivos
   → iCloud Drive* aparece la carpeta *Domfin* con un respaldo. Agrega un
   movimiento, sal de la app y mira que llegue otro.
@@ -72,6 +89,8 @@ iCloud y el llavero no se pueden probar bien en un simulador:
   archivos.
 - **Datos de ejemplo**: entra, cambia algo, comparte un PDF desde Correo (tiene
   que salir solo de los datos de ejemplo) y revisa que no quede nada.
+- **Compartir**: un PDF con contraseña, sin tenerla guardada: la pide y, al
+  guardarla, lo importa. Y dos PDF con el mismo nombre a la vez: entran los dos.
 
 ## Si Apple pregunta
 

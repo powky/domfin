@@ -60,6 +60,8 @@ para [probar Domfin](#con-datos-de-ejemplo) sin tus estados.</sub>
   Central del día en que ocurrió.
 - **Montos ocultos**: el ojito de arriba los cambia por `RD$x,xxx.xx` cuando
   alguien más puede ver tu pantalla.
+- **Bloqueo**: en el teléfono, Domfin puede pedir Face ID, tu huella o tu
+  código para abrirse, y tapa tus montos cada vez que cambias de app.
 - **Importar**: eliges uno o varios PDF, o un .zip con tus estados en las
   carpetas que sea, y Domfin reconoce cada uno; en iOS y Android también
   puedes compartirlos con Domfin desde otra app (el correo, Archivos o
@@ -139,7 +141,7 @@ para [probar Domfin](#con-datos-de-ejemplo) sin tus estados.</sub>
   equipos de tu red. En el teléfono, el motor solo le responde a la app de
   Domfin: las demás apps no pueden leerlo.
 - La contraseña de tus PDF se guarda en la base local, que solo tu usuario
-  puede leer. Domfin nunca la muestra.
+  puede leer; en el teléfono, cifrada en su llavero. Domfin nunca la muestra.
 - Tus respaldos salen de tu computadora o de tu iPhone ya cifrados: el
   servicio de tu nube solo guarda algo ilegible, y Domfin nunca habla con él.
 - Domfin solo se conecta a Internet para buscar la tasa del dólar del Banco
@@ -492,6 +494,10 @@ proponer otra cosa,
 - [x] Respaldos automáticos en el iPhone, cifrados en tu iCloud Drive y con la
   clave en tu llavero, para restaurar en un iPhone nuevo sin escribir nada; y
   restaurar en el teléfono un respaldo de tu computadora.
+- [x] Bloqueo con Face ID, tu huella o tu código en el teléfono, y los montos
+  tapados al cambiar de app.
+- [x] Una bienvenida con los primeros pasos, y pantallas que dicen qué hacer si
+  algo falla o si tus datos no abren.
 - [x] La app de iOS y Android funciona sola, sin computadora: lleva adentro
   el motor de Domfin y tus datos se quedan en el teléfono.
 - [x] Español e inglés; web, iOS y Android.

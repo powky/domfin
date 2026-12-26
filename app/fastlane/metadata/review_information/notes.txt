@@ -1,10 +1,12 @@
 Domfin needs no account or login.
 
-To see it with data: on the first screen, tap "See it with sample data" ("Ver con datos de ejemplo"). Every screen fills with made-up data. "Use my data" ("Usar mis datos"), at the top, leaves it. To try it empty, use "Add account by hand" on the same screen.
+To see it with data: on the first screen, tap "See it with sample data" ("Ver con datos de ejemplo"). Every screen fills with made-up data. "Use my data" ("Usar mis datos"), at the top, leaves it. To try it empty, tap "Get started" ("Empezar") on the first screen and then "Add account by hand".
 
 What it is: a personal bookkeeping tool. The user imports PDF statements they already have, or writes their accounts and spending down. Domfin is not a financial service: it doesn't connect to any bank, doesn't ask for banking credentials, doesn't move, lend, invest or hold money, and gives no financial advice.
 
 Privacy: everything is stored and processed on the device. There is no server and no data is collected. The only network request is a public file with the USD/DOP rate, from the Central Bank of the Dominican Republic (cdn.bancentral.gov.do).
+
+Face ID: optional, and off until the user turns it on (More > Settings > Lock). It only opens the app on that device, and the device's passcode always works too.
 
 iCloud: if the user turns backups on (More > Settings > Backups), the app saves encrypted copies of its database in its own iCloud Drive container, and the key in the user's iCloud Keychain.
 
