@@ -151,6 +151,19 @@ func TestStartTurnsAwayRequestsWithoutTheToken(t *testing.T) {
 	}
 }
 
+// Leaving the app before it starts, or with backups off, does nothing.
+func TestLeaveWithoutBackups(t *testing.T) {
+	if _, err := Start(t.TempDir()); err != nil {
+		t.Fatal(err)
+	}
+	SetCloud(t.TempDir())
+	Leave()
+	if files, _ := os.ReadDir(cloudFolder()); len(files) != 0 {
+		t.Errorf("backed up without being asked to: %v", files)
+	}
+	SetCloud("")
+}
+
 // Android sets no TMPDIR and apps can't write Go's fallback: the engine
 // uses a folder of its own, emptied when it starts. Where the system sets
 // one (iOS), it stays.

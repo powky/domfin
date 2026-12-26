@@ -10,9 +10,14 @@
 // also the recovery key, shown once. Without one of the two no one can read
 // the backups, Domfin included; with either, Domfin or the age command line
 // tool can.
+//
+// On a phone, the folder is the one the app has in the user's own cloud
+// (Service.Cloud), and the private half may live in the phone's keychain,
+// which the user's other devices share: then a password is optional.
 package backup
 
 import (
+	"bufio"
 	"bytes"
 	"compress/gzip"
 	"context"
@@ -23,9 +28,11 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"filippo.io/age"
@@ -45,10 +52,11 @@ const MinPassword = 10
 // settingsKey is the database setting with the Config.
 const settingsKey = "backup"
 
-// nameLayout dates a backup's name: domfin-2026-10-01-093015.age.
+// nameLayout dates a backup's name: domfin-2026-10-01-093015.age. A
+// phone's says which it's from too: domfin-2026-10-01-093015-iphone.age.
 const nameLayout = "2006-01-02-150405"
 
-var backupName = regexp.MustCompile(`^domfin-(\d{4}-\d{2}-\d{2}-\d{6})\.age$`)
+var backupName = regexp.MustCompile(`^domfin-(\d{4}-\d{2}-\d{2}-\d{6})(?:-([a-z]+))?\.age$`)
 
 // Pruning keeps every backup of the last day, to go back to before an
 // import; the newest of each of the last keepDays days with backups; and of
@@ -83,6 +91,9 @@ var (
 // Config is how backups are made, saved in the database.
 type Config struct {
 	Folder string `json:"folder"`
+	// Cloud: Folder is the app's own in the user's cloud, wherever it is
+	// now (its path isn't the same on another phone).
+	Cloud bool `json:"cloud,omitempty"`
 	// Recipient is the backup key's public half, which backups are
 	// encrypted to.
 	Recipient string `json:"recipient"`
@@ -108,6 +119,8 @@ type File struct {
 	Name  string    `json:"file"`
 	At    time.Time `json:"at"`
 	Bytes int64     `json:"bytes"`
+	// Device is what made it, when its name says it (see Service.Device).
+	Device string `json:"device,omitempty"`
 }
 
 // Service makes and restores the backups of a store.
@@ -120,9 +133,18 @@ type Service struct {
 	WorkFactor int
 	// Places finds the cloud folders on this computer.
 	Places func() []Place
+	// Cloud is the folder the app itself has in the user's cloud (a phone's
+	// iCloud container), or "" while there's none (no iCloud session). Nil
+	// on a computer, which has Places instead.
+	Cloud func() string
+	// Device goes in the names of the backups made here ("iphone", "ipad"),
+	// so devices that share a folder keep each its own. Empty on a computer.
+	Device string
 
 	mu   sync.Mutex // one backup, restore or change at a time
 	soon chan struct{}
+	// changed: there's data no backup has yet (see Changed).
+	changed atomic.Bool
 }
 
 func New(st *store.Store, version string) *Service {
@@ -139,8 +161,24 @@ func New(st *store.Store, version string) *Service {
 func (s *Service) config(ctx context.Context) (Config, bool, error) {
 	var cfg Config
 	ok, err := s.Store.Setting(ctx, settingsKey, &cfg)
-	return cfg, ok && cfg.Folder != "", err
+	if cfg.Cloud {
+		cfg.Folder = s.cloud()
+	}
+	return cfg, ok && (cfg.Cloud || cfg.Folder != ""), err
 }
+
+// cloud is the app's own folder in the user's cloud, "" without one.
+func (s *Service) cloud() string {
+	if s.Cloud == nil {
+		return ""
+	}
+	if folder := s.Cloud(); folder != "" {
+		return filepath.Clean(folder)
+	}
+	return ""
+}
+
+func (s *Service) isCloud(folder string) bool { return folder != "" && folder == s.cloud() }
 
 func (s *Service) save(ctx context.Context, cfg Config) error {
 	return s.Store.SetSetting(ctx, settingsKey, cfg)
@@ -150,14 +188,18 @@ func (s *Service) save(ctx context.Context, cfg Config) error {
 // backups (KeyFile is there), the password must open them and their key is
 // kept. Otherwise Domfin makes a new key, writes KeyFile and returns the
 // recovery key: the only time it's shown.
-func (s *Service) Setup(ctx context.Context, folder, password string) (recoveryKey string, err error) {
+//
+// Given a key instead of a password (one NewKey made, or the one in the
+// phone's keychain), backups use it and nothing is returned: KeyFile waits
+// for a password, if one is ever set. The backups there must open with it.
+func (s *Service) Setup(ctx context.Context, folder, password, key string) (recoveryKey string, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if !filepath.IsAbs(folder) {
 		return "", ErrBadFolder
 	}
 	folder = filepath.Clean(folder)
-	cfg := Config{Folder: folder, Automatic: true}
+	cfg := Config{Folder: folder, Cloud: s.isCloud(folder), Automatic: true}
 	if old, ok, err := s.config(ctx); err != nil {
 		return "", err
 	} else if ok {
@@ -165,6 +207,20 @@ func (s *Service) Setup(ctx context.Context, folder, password string) (recoveryK
 	}
 
 	armored, err := os.ReadFile(filepath.Join(folder, KeyFile))
+	if key != "" {
+		id, err := parseRecoveryKey(key)
+		if err != nil {
+			return "", err
+		}
+		if err := opensNewest(folder, id); err != nil {
+			return "", err
+		}
+		if err := os.MkdirAll(folder, 0o700); err != nil {
+			return "", err
+		}
+		cfg.Recipient, cfg.Key = id.Recipient().String(), string(armored)
+		return "", s.save(ctx, cfg)
+	}
 	switch {
 	case err == nil:
 		id, err := unwrap(string(armored), password)
@@ -198,6 +254,35 @@ func (s *Service) Setup(ctx context.Context, folder, password string) (recoveryK
 	return recoveryKey, s.save(ctx, cfg)
 }
 
+// NewKey makes a key for Setup, for whoever keeps it (a phone's keychain)
+// to have it before any backup needs it.
+func NewKey() (string, error) {
+	id, err := age.GenerateHybridIdentity()
+	if err != nil {
+		return "", err
+	}
+	return id.String(), nil
+}
+
+// opensNewest checks that a key opens the newest backup in folder, if any.
+func opensNewest(folder string, id *age.HybridIdentity) error {
+	files, _, err := List(folder)
+	if err != nil || len(files) == 0 {
+		return nil
+	}
+	in, err := os.Open(filepath.Join(folder, files[0].Name))
+	if err != nil {
+		return nil
+	}
+	defer in.Close()
+	_, err = age.Decrypt(in, id)
+	var noMatch *age.NoIdentityMatchError
+	if errors.As(err, &noMatch) {
+		return ErrWrongKey
+	}
+	return nil
+}
+
 // Backup makes a backup now and prunes the old ones. Its outcome, good or
 // bad, is the Config's Last.
 func (s *Service) Backup(ctx context.Context) (File, error) {
@@ -210,7 +295,11 @@ func (s *Service) Backup(ctx context.Context) (File, error) {
 	if !ok {
 		return File{}, ErrNotConfigured
 	}
+	changed := s.changed.Swap(false)
 	file, err := s.backup(ctx, cfg)
+	if err != nil && changed {
+		s.changed.Store(true)
+	}
 	run := &Run{At: s.Now(), File: file.Name, Bytes: file.Bytes}
 	if err != nil {
 		_, run.Error = codeOf(err)
@@ -252,6 +341,9 @@ func (s *Service) backup(ctx context.Context, cfg Config) (File, error) {
 
 	at := s.Now().Truncate(time.Second)
 	name := "domfin-" + at.Format(nameLayout) + ".age"
+	if s.Device != "" {
+		name = "domfin-" + at.Format(nameLayout) + "-" + s.Device + ".age"
+	}
 	target := filepath.Join(cfg.Folder, name)
 	// Written under another name and renamed when complete, so the cloud
 	// service never uploads half a backup as a backup.
@@ -279,9 +371,11 @@ func (s *Service) backup(ctx context.Context, cfg Config) (File, error) {
 		return File{}, err
 	}
 	if files, _, err := List(cfg.Folder); err == nil {
+		// Another device's in the same folder are that one's to prune.
+		files = slices.DeleteFunc(files, func(f File) bool { return f.Device != s.Device })
 		prune(cfg.Folder, files, at)
 	}
-	return File{Name: name, At: at, Bytes: info.Size()}, nil
+	return File{Name: name, At: at, Bytes: info.Size(), Device: s.Device}, nil
 }
 
 // encrypt writes the snapshot gzipped and encrypted to the recipient.
@@ -311,7 +405,8 @@ func (s *Service) encrypt(dst io.Writer, snapshot string, recipient age.Recipien
 
 // Restore replaces the database with the backup name in folder, opened with
 // the password (through KeyFile) or the recovery key. A copy of the current
-// database is left next to it first; its path is returned.
+// database is left next to it first; its path is returned. Backups go on in
+// that folder, except when it isn't one for this device's (see visiting).
 func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryKey string) (safetyCopy string, err error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -376,9 +471,23 @@ func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryK
 	if err := s.Store.Restore(ctx, plain); err != nil {
 		return "", err
 	}
+	s.changed.Store(false)
 	// The backup brings the settings it was made with, maybe on another
 	// computer: the ones that just opened it are the ones to keep using.
-	next := Config{Folder: folder, Recipient: id.Recipient().String(), Automatic: true}
+	if s.visiting(folder) {
+		// Or the ones this device had, if any.
+		if configured {
+			err = s.save(ctx, cfg)
+		} else {
+			err = s.Store.DeleteSetting(ctx, settingsKey)
+		}
+		if folder == s.inbox() {
+			os.RemoveAll(folder)
+		}
+		pruneSafetyCopies(dataDir)
+		return safetyCopy, err
+	}
+	next := Config{Folder: folder, Cloud: s.isCloud(folder), Recipient: id.Recipient().String(), Automatic: true}
 	if configured {
 		next.Automatic = cfg.Automatic
 		if cfg.Folder == folder {
@@ -393,6 +502,86 @@ func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryK
 	}
 	pruneSafetyCopies(dataDir)
 	return safetyCopy, nil
+}
+
+// inbox is where the files of a backup picked by hand wait to be restored
+// (see Receive).
+func (s *Service) inbox() string {
+	return filepath.Join(filepath.Dir(s.Store.Path()), "respaldo-elegido")
+}
+
+// visiting says whether folder only holds backups to restore, not a place
+// to keep making them: the ones picked by hand, or a phone's own folder
+// seen from a computer.
+func (s *Service) visiting(folder string) bool {
+	return folder == s.inbox() || slices.ContainsFunc(s.places(), func(p Place) bool { return p.RestoreOnly && p.Folder == folder })
+}
+
+// A backup and KeyFile, by how they start: a file picked by hand may have
+// come with another name.
+const (
+	backupStart = "age-encryption.org/v1\n"
+	keyStart    = "-----BEGIN AGE ENCRYPTED FILE-----"
+)
+
+// Receive keeps the files of a backup picked by hand (the backup and, to
+// open it with its password, KeyFile) in a folder to Restore it from,
+// instead of the ones picked before. It takes the names and contents next
+// gives until io.EOF, and needs a backup among them.
+func (s *Service) Receive(next func() (name string, contents io.Reader, err error)) (folder string, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	folder = s.inbox()
+	if err := os.RemoveAll(folder); err != nil {
+		return "", err
+	}
+	if err := os.MkdirAll(folder, 0o700); err != nil {
+		return "", err
+	}
+	defer func() {
+		if err != nil {
+			os.RemoveAll(folder)
+		}
+	}()
+	backups := 0
+	for {
+		name, contents, err := next()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			return "", err
+		}
+		in := bufio.NewReader(contents)
+		start, _ := in.Peek(len(keyStart))
+		name = filepath.Base(name)
+		switch {
+		case bytes.HasPrefix(start, []byte(keyStart)):
+			name = KeyFile
+		case !bytes.HasPrefix(start, []byte(backupStart)):
+			continue // something else
+		case !backupName.MatchString(name):
+			name = "domfin-" + s.Now().Format(nameLayout) + ".age"
+			fallthrough
+		default:
+			backups++
+		}
+		out, err := os.OpenFile(filepath.Join(folder, name), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
+		if err != nil {
+			return "", err
+		}
+		_, err = io.Copy(out, in)
+		if closeErr := out.Close(); err == nil {
+			err = closeErr
+		}
+		if err != nil {
+			return "", err
+		}
+	}
+	if backups == 0 {
+		return "", ErrBadFile
+	}
+	return folder, nil
 }
 
 // decrypt writes the database inside a backup to path.
@@ -506,7 +695,7 @@ func (s *Service) Update(ctx context.Context, automatic *bool, folder *string) e
 		default:
 			return err
 		}
-		cfg.Folder, cfg.Last = target, nil
+		cfg.Folder, cfg.Cloud, cfg.Last = target, s.isCloud(target), nil
 	}
 	return s.save(ctx, cfg)
 }
@@ -541,7 +730,7 @@ func List(folder string) (files []File, hasKey bool, err error) {
 		if err != nil {
 			continue
 		}
-		files = append(files, File{Name: entry.Name(), At: at, Bytes: info.Size()})
+		files = append(files, File{Name: entry.Name(), At: at, Bytes: info.Size(), Device: m[2]})
 	}
 	sort.Slice(files, func(i, j int) bool { return files[i].At.After(files[j].At) })
 	return files, hasKey, nil

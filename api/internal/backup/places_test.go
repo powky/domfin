@@ -28,9 +28,15 @@ func TestDetectPlaces(t *testing.T) {
 		mkdir(t, filepath.Join(icloud, "Domfin"))
 		os.WriteFile(filepath.Join(icloud, "Domfin", KeyFile), []byte("clave"), 0o600)
 
+		// The iPhone's, only to bring them back.
+		phone := filepath.Join(home, "Library", "Mobile Documents", phoneContainer, "Documents")
+		mkdir(t, phone)
+		os.WriteFile(filepath.Join(phone, "domfin-2026-10-01-093015-iphone.age"), []byte("x"), 0o600)
+
 		places := detectPlaces(home, "darwin", func(string) string { return "" })
 		want := []Place{
 			{Service: "icloud", Root: icloud, Folder: filepath.Join(icloud, "Domfin"), HasBackups: true},
+			{Service: "icloud", Account: "iPhone", Root: phone, Folder: phone, HasBackups: true, RestoreOnly: true},
 			{Service: "dropbox", Root: dropbox, Folder: filepath.Join(dropbox, "Domfin")},
 			{Service: "google-drive", Account: "ana@example.com", Root: drive, Folder: filepath.Join(drive, "Domfin")},
 			{Service: "onedrive", Account: "Personal", Root: onedrive, Folder: filepath.Join(onedrive, "Domfin")},

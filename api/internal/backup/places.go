@@ -20,6 +20,27 @@ type Place struct {
 	Root       string `json:"root"`
 	Folder     string `json:"folder"`
 	HasBackups bool   `json:"hasBackups"`
+	// RestoreOnly: another device keeps its backups there, and this one only
+	// brings them back.
+	RestoreOnly bool `json:"restoreOnly,omitempty"`
+}
+
+// phoneContainer is the iPhone app's folder in iCloud Drive, as macOS names
+// it (iCloud.com.powky.domfin, see app/app.json).
+const phoneContainer = "iCloud~com~powky~domfin"
+
+// places are the cloud folders backups can go to from here: on a phone, only
+// the app's own.
+func (s *Service) places() []Place {
+	if s.Cloud == nil {
+		return s.Places()
+	}
+	folder := s.cloud()
+	if folder == "" {
+		return nil
+	}
+	files, hasKey, _ := List(folder)
+	return []Place{{Service: "icloud", Root: folder, Folder: folder, HasBackups: hasKey || len(files) > 0}}
 }
 
 // contains says whether folder is in the place.
@@ -73,6 +94,11 @@ func detectPlaces(home, goos string, getenv func(string) string) []Place {
 	switch goos {
 	case "darwin":
 		add("icloud", "", filepath.Join(home, "Library", "Mobile Documents", "com~apple~CloudDocs"))
+		// The iPhone's own, to bring them back here.
+		phone := filepath.Join(home, "Library", "Mobile Documents", phoneContainer, "Documents")
+		if files, _, err := List(phone); err == nil && len(files) > 0 {
+			places = append(places, Place{Service: "icloud", Account: "iPhone", Root: phone, Folder: phone, HasBackups: true, RestoreOnly: true})
+		}
 		// Google Drive, Dropbox and OneDrive live in CloudStorage, one folder
 		// per account: GoogleDrive-ana@example.com, Dropbox, OneDrive-Personal.
 		cloud := filepath.Join(home, "Library", "CloudStorage")

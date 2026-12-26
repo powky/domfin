@@ -3,6 +3,7 @@ package backup
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"log"
 	"net/http"
 	"path/filepath"
@@ -17,7 +18,9 @@ import (
 //	DELETE /backup           stops backing up (the backups stay)
 //	GET    /backup/places    the cloud folders on this computer
 //	GET    /backup/files     ?folder= the backups in a folder, to restore one
-//	POST   /backup/setup     {"folder", "password"}: starts backing up; answers {"recoveryKey"} with a new key
+//	POST   /backup/files     the files of a backup picked by hand, as a form: where they wait, like GET
+//	POST   /backup/key       a new recovery key, for a phone's keychain to have before setup
+//	POST   /backup/setup     {"folder", "password" or "recoveryKey"}: starts backing up; answers {"recoveryKey"} with a new key
 //	POST   /backup/run       makes a backup now
 //	PUT    /backup/password  {"password" or "recoveryKey", "newPassword"}
 //	POST   /backup/restore   {"folder", "file", "password" or "recoveryKey"}
@@ -30,6 +33,8 @@ func Handler(s *Service) http.Handler {
 	mux.HandleFunc("DELETE /backup", s.serveDisable)
 	mux.HandleFunc("GET /backup/places", s.servePlaces)
 	mux.HandleFunc("GET /backup/files", s.serveFiles)
+	mux.HandleFunc("POST /backup/files", s.serveReceive)
+	mux.HandleFunc("POST /backup/key", s.serveKey)
 	mux.HandleFunc("POST /backup/setup", s.serveSetup)
 	mux.HandleFunc("POST /backup/run", s.serveRun)
 	mux.HandleFunc("PUT /backup/password", s.servePassword)
@@ -83,7 +88,7 @@ func (s *Service) serveDisable(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Service) servePlaces(w http.ResponseWriter, r *http.Request) {
-	places := s.Places()
+	places := s.places()
 	if places == nil {
 		places = []Place{}
 	}
@@ -96,6 +101,46 @@ func (s *Service) serveFiles(w http.ResponseWriter, r *http.Request) {
 		writeError(w, ErrBadFolder)
 		return
 	}
+	writeFiles(w, folder)
+}
+
+// serveReceive takes a backup's files, for the devices where Domfin can't
+// open their folder itself.
+func (s *Service) serveReceive(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxPicked)
+	parts, err := r.MultipartReader()
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad_request"})
+		return
+	}
+	folder, err := s.Receive(func() (string, io.Reader, error) {
+		part, err := parts.NextPart()
+		if err != nil {
+			return "", nil, err
+		}
+		return part.FileName(), part, nil
+	})
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeFiles(w, folder)
+}
+
+// maxPicked bounds what serveReceive takes.
+const maxPicked = 512 << 20
+
+func (s *Service) serveKey(w http.ResponseWriter, r *http.Request) {
+	key, err := NewKey()
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"recoveryKey": key})
+}
+
+// writeFiles answers with the backups in a folder.
+func writeFiles(w http.ResponseWriter, folder string) {
 	files, hasKey, err := List(folder)
 	if err != nil {
 		writeError(w, ErrFolderMissing)
@@ -104,18 +149,19 @@ func (s *Service) serveFiles(w http.ResponseWriter, r *http.Request) {
 	if files == nil {
 		files = []File{}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"backups": files, "hasKey": hasKey})
+	writeJSON(w, http.StatusOK, map[string]any{"folder": folder, "backups": files, "hasKey": hasKey})
 }
 
 func (s *Service) serveSetup(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Folder   string `json:"folder"`
-		Password string `json:"password"`
+		Folder      string `json:"folder"`
+		Password    string `json:"password"`
+		RecoveryKey string `json:"recoveryKey"`
 	}
 	if !decode(w, r, &body) {
 		return
 	}
-	recoveryKey, err := s.Setup(r.Context(), body.Folder, body.Password)
+	recoveryKey, err := s.Setup(r.Context(), body.Folder, body.Password, body.RecoveryKey)
 	if err != nil {
 		writeError(w, err)
 		return

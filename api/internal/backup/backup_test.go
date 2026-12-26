@@ -60,7 +60,7 @@ func TestBackupAndRestore(t *testing.T) {
 	folder := filepath.Join(t.TempDir(), "iCloud Drive", "Domfin")
 	setPDFPassword(t, s, "la del banco")
 
-	recoveryKey, err := s.Setup(ctx, folder, password)
+	recoveryKey, err := s.Setup(ctx, folder, password, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestRestoreOnAnotherComputer(t *testing.T) {
 	old := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
 	setPDFPassword(t, old, "la del banco")
-	recoveryKey, err := old.Setup(ctx, folder, password)
+	recoveryKey, err := old.Setup(ctx, folder, password, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -158,7 +158,7 @@ func TestRestoreRefuses(t *testing.T) {
 	ctx := context.Background()
 	s := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	if _, err := s.Setup(ctx, folder, password); err != nil {
+	if _, err := s.Setup(ctx, folder, password, ""); err != nil {
 		t.Fatal(err)
 	}
 	file, err := s.Backup(ctx)
@@ -204,7 +204,7 @@ func TestRestoreRefusesNewerBackups(t *testing.T) {
 	ctx := context.Background()
 	s := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	recoveryKey, err := s.Setup(ctx, folder, password)
+	recoveryKey, err := s.Setup(ctx, folder, password, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -241,17 +241,17 @@ func TestSetup(t *testing.T) {
 	ctx := context.Background()
 	first := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	if _, err := first.Setup(ctx, folder, password); err != nil {
+	if _, err := first.Setup(ctx, folder, password, ""); err != nil {
 		t.Fatal(err)
 	}
 	firstConfig, _, _ := first.config(ctx)
 
 	// A folder that already has backups keeps their key, with their password.
 	s := newService(t)
-	if _, err := s.Setup(ctx, folder, "otra frase cualquiera"); !errors.Is(err, ErrWrongPassword) {
+	if _, err := s.Setup(ctx, folder, "otra frase cualquiera", ""); !errors.Is(err, ErrWrongPassword) {
 		t.Errorf("adopting with another password: %v", err)
 	}
-	recoveryKey, err := s.Setup(ctx, folder, password)
+	recoveryKey, err := s.Setup(ctx, folder, password, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -267,7 +267,7 @@ func TestSetup(t *testing.T) {
 		{filepath.Join(t.TempDir(), "Domfin"), "corta", ErrShortPassword},
 		{"Domfin", password, ErrBadFolder},
 	} {
-		if _, err := s.Setup(ctx, c.folder, c.password); !errors.Is(err, c.want) {
+		if _, err := s.Setup(ctx, c.folder, c.password, ""); !errors.Is(err, c.want) {
 			t.Errorf("Setup(%q, %q): %v, want %v", c.folder, c.password, err, c.want)
 		}
 	}
@@ -277,7 +277,7 @@ func TestChangePassword(t *testing.T) {
 	ctx := context.Background()
 	s := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	recoveryKey, err := s.Setup(ctx, folder, password)
+	recoveryKey, err := s.Setup(ctx, folder, password, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -319,7 +319,7 @@ func TestBackupWithoutFolder(t *testing.T) {
 		t.Errorf("before setup: %v", err)
 	}
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	if _, err := s.Setup(ctx, folder, password); err != nil {
+	if _, err := s.Setup(ctx, folder, password, ""); err != nil {
 		t.Fatal(err)
 	}
 	// Signed out of the cloud service, or a disk unplugged.
@@ -356,7 +356,7 @@ func TestUpdateAndDisable(t *testing.T) {
 	ctx := context.Background()
 	s := newService(t)
 	folder := filepath.Join(t.TempDir(), "Domfin")
-	if _, err := s.Setup(ctx, folder, password); err != nil {
+	if _, err := s.Setup(ctx, folder, password, ""); err != nil {
 		t.Fatal(err)
 	}
 	off := false
@@ -375,7 +375,7 @@ func TestUpdateAndDisable(t *testing.T) {
 	// Another folder's backups have their own key.
 	other := newService(t)
 	otherFolder := filepath.Join(t.TempDir(), "Domfin")
-	if _, err := other.Setup(ctx, otherFolder, password); err != nil {
+	if _, err := other.Setup(ctx, otherFolder, password, ""); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.Update(ctx, nil, &otherFolder); !errors.Is(err, ErrOtherKey) {
@@ -473,7 +473,7 @@ func TestDue(t *testing.T) {
 func TestRestoreWithoutKeyFile(t *testing.T) {
 	ctx := context.Background()
 	old := newService(t)
-	recoveryKey, err := old.Setup(ctx, filepath.Join(t.TempDir(), "Domfin"), password)
+	recoveryKey, err := old.Setup(ctx, filepath.Join(t.TempDir(), "Domfin"), password, "")
 	if err != nil {
 		t.Fatal(err)
 	}

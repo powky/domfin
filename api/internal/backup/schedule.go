@@ -40,7 +40,12 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 			status.Backups = files
 		}
 	}
-	for _, place := range s.Places() {
+	if cfg.Cloud {
+		// Also while it isn't there: it still says where backups go.
+		status.Place = &Place{Service: "icloud", Root: cfg.Folder, Folder: cfg.Folder, HasBackups: len(status.Backups) > 0}
+		return status, nil
+	}
+	for _, place := range s.places() {
 		if place.contains(cfg.Folder) {
 			status.Place = &place
 			break
@@ -66,7 +71,7 @@ func (s *Service) Start(ctx context.Context) {
 				afterImport = time.After(time.Minute)
 			case <-afterImport:
 				afterImport = nil
-				s.auto(ctx, true)
+				s.auto(ctx, s.changed.Load())
 			case <-check.C:
 				check.Reset(time.Hour)
 				s.auto(ctx, false)
@@ -75,17 +80,26 @@ func (s *Service) Start(ctx context.Context) {
 	}()
 }
 
+// Changed notes that there's data no backup has yet, for Leave.
+func (s *Service) Changed() { s.changed.Store(true) }
+
+// Leave makes the backup that's due when the user leaves the app, on a phone:
+// with something changed since the last one, or a day after it. The phone
+// may stop the app soon after, so Start's never come.
+func (s *Service) Leave(ctx context.Context) { s.auto(ctx, s.changed.Load()) }
+
 // Imported asks for a backup soon, after an import saved something.
 func (s *Service) Imported() {
+	s.Changed()
 	select {
 	case s.soon <- struct{}{}:
 	default:
 	}
 }
 
-func (s *Service) auto(ctx context.Context, imported bool) {
+func (s *Service) auto(ctx context.Context, changed bool) {
 	cfg, ok, err := s.config(ctx)
-	if err != nil || !ok || !s.due(cfg, imported) {
+	if err != nil || !ok || !s.due(cfg, changed) {
 		return
 	}
 	if _, err := s.Backup(ctx); err != nil {
@@ -93,12 +107,13 @@ func (s *Service) auto(ctx context.Context, imported bool) {
 	}
 }
 
-// due says whether an automatic backup should run now.
-func (s *Service) due(cfg Config, imported bool) bool {
+// due says whether an automatic backup should run now; changed asks for one
+// however recent the last is.
+func (s *Service) due(cfg Config, changed bool) bool {
 	if !cfg.Automatic {
 		return false
 	}
-	if imported || cfg.Last == nil || cfg.Last.Error != "" {
+	if changed || cfg.Last == nil || cfg.Last.Error != "" {
 		return true
 	}
 	return s.Now().Sub(cfg.Last.At) >= 24*time.Hour

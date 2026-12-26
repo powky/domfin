@@ -7,6 +7,7 @@
 package mobile
 
 import (
+	"context"
 	"crypto/rand"
 	"crypto/subtle"
 	"fmt"
@@ -19,17 +20,60 @@ import (
 	"time"
 
 	"github.com/powky/domfin/api/internal/server"
-	"github.com/powky/domfin/api/internal/updates"
 	"github.com/powky/domfin/api/internal/version"
 )
 
 var (
 	mu       sync.Mutex
+	api      *server.API
 	handler  http.Handler
 	port     int
 	lastPort int
 	token    string
+	device   string
+
+	cloudMu sync.Mutex
+	cloud   string
 )
+
+// SetDevice says what this is ("iphone", "ipad"), for its backups' names,
+// and the time zone it's in, as seconds east of UTC: on phones, Go knows
+// neither. Before Start.
+func SetDevice(name string, zoneOffset int) {
+	mu.Lock()
+	defer mu.Unlock()
+	device = name
+	time.Local = time.FixedZone("Local", zoneOffset)
+}
+
+// SetCloud gives the folder the app has in the user's cloud, where backups
+// go: its iCloud container. Empty while there's none, like with no iCloud
+// session; it can change while the app runs.
+func SetCloud(folder string) {
+	cloudMu.Lock()
+	defer cloudMu.Unlock()
+	cloud = folder
+}
+
+func cloudFolder() string {
+	cloudMu.Lock()
+	defer cloudMu.Unlock()
+	return cloud
+}
+
+// Leave makes the backup that's due, if any, as the user leaves the app: the
+// system may stop it seconds later. It returns when it's done.
+func Leave() {
+	mu.Lock()
+	leaving := api
+	mu.Unlock()
+	if leaving == nil {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Second)
+	defer cancel()
+	leaving.Leave(ctx)
+}
 
 // Start opens the database in dataDir, created if missing, and serves the
 // API on 127.0.0.1. It returns the port, the same one while it serves.
@@ -46,11 +90,14 @@ func Start(dataDir string) (int, error) {
 			return 0, err
 		}
 		token = rand.Text()
-		handler = timed(authorized(token, server.New(server.Config{
+		// The store updates the app: no need to ask GitHub about releases.
+		api = server.New(server.Config{
 			DBPath:    filepath.Join(dataDir, "domfin.db"),
 			RateCache: filepath.Join(dataDir, "usd-dop.json"),
-			Updates:   updates.NewChecker(&http.Client{Timeout: 15 * time.Second}, version.Repo),
-		})))
+			Cloud:     cloudFolder,
+			Device:    device,
+		})
+		handler = timed(authorized(token, api))
 	}
 	// Back from the background, iOS may have closed the socket: the same
 	// port again keeps the app's address valid.
