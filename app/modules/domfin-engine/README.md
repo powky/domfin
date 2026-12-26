@@ -106,6 +106,9 @@ Falta para no depender de la API:
   unas preferencias aparte con una clave del Android Keystore que no sale del
   teléfono: en otro, o al reinstalar, hay que volver a escribirla. La que
   traiga el respaldo de una computadora pasa ahí al restaurarlo.
+- Si la base no abre, el motor arranca igual, y `/store` le dice a la app por
+  qué y le deja intentarlo otra vez o empezar una vacía sin borrar la anterior
+  (ver [endpoints.md](../../../api/docs/endpoints.md#store)).
 - `src/services/api/client.ts` usa ese puerto cuando la app trae el módulo.
 - Con el módulo, los textos que hablan de domfin-api o de la computadora
   cambian por los de `src/i18n/locales/<idioma>/phone.ts`.

@@ -56,9 +56,13 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 
 // Start makes the automatic backups until ctx ends: when the last good one
 // is a day old (checked a minute after starting, then every hour) and a
-// minute after an import saved something (see Imported).
-func (s *Service) Start(ctx context.Context) {
+// minute after an import saved something (see Imported). stop ends them
+// before, and waits for the one being made.
+func (s *Service) Start(ctx context.Context) (stop func()) {
+	ctx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
 	go func() {
+		defer close(done)
 		check := time.NewTimer(time.Minute)
 		defer check.Stop()
 		var afterImport <-chan time.Time
@@ -78,6 +82,10 @@ func (s *Service) Start(ctx context.Context) {
 			}
 		}
 	}()
+	return func() {
+		cancel()
+		<-done
+	}
 }
 
 // Changed notes that there's data no backup has yet, for Leave.

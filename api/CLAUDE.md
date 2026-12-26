@@ -27,7 +27,7 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
 | `cmd/glyphs` | Encuentra caracteres nuevos para `internal/gridocr/popular.atlas`. |
 | `cmd/demo` | Llena una base nueva con los datos inventados de `internal/demo`: para probar la app sin datos reales y para las capturas del README. |
 | `internal/demo` | Los datos inventados, también detrás de `/demo` (*Ver con datos de ejemplo*). |
-| `internal/server` | Arma la API para `cmd/api` y para el teléfono (`mobile`), y cambia entre tu base y la de ejemplo (`/demo`). |
+| `internal/server` | Arma la API para `cmd/api` y para el teléfono (`mobile`), cambia entre tu base y la de ejemplo (`/demo`) y, si la tuya no abre, dice por qué, la vuelve a abrir o la aparta (`/store`). |
 | `internal/rates` | Tasa USD/DOP del BCRD con caché diaria y la serie histórica. |
 | `internal/pdftext` | Texto de un PDF como líneas de celdas (descifra con pdfcpu). |
 | `internal/gridocr` | OCR de cuadrícula para los estados escaneados. |
@@ -94,3 +94,7 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
   se la dice con `mobile.SetDevice` antes de arrancar.
 - Una transferencia entre dos cuentas bancarias solo se empareja cuando un
   lado nombra los últimos 4 del otro.
+- Con el disco lleno, abrir la base no da `SQLITE_FULL` sino
+  `SQLITE_IOERR_SHMSIZE` (*disk I/O error*, 4874).
+- Un teléfono cierra la app sin avisar, y casi todos los datos pueden estar
+  todavía en `domfin.db-wal`: la base nunca se copia ni se mueve sin él.

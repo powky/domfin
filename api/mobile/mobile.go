@@ -105,7 +105,9 @@ func Start(dataDir string) (int, error) {
 	began := time.Now()
 	if handler == nil {
 		if err := ownTemp(dataDir, os.Getenv, os.Setenv); err != nil {
-			return 0, err
+			// A full disk, most likely. The API still starts: its /store
+			// tells the app what's wrong.
+			log.Printf("carpeta temporal: %v", err)
 		}
 		token = rand.Text()
 		// The store updates the app: no need to ask GitHub about releases.

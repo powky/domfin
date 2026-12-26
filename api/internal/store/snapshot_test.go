@@ -100,9 +100,9 @@ func TestCheckSnapshotRefuses(t *testing.T) {
 	db.Close()
 
 	for path, want := range map[string]error{
-		newer:     ErrNewerSnapshot,
-		notSQLite: ErrDamagedSnapshot,
-		other:     ErrDamagedSnapshot,
+		newer:     ErrNewer,
+		notSQLite: ErrDamaged,
+		other:     ErrDamaged,
 	} {
 		if err := CheckSnapshot(ctx, path); !errors.Is(err, want) {
 			t.Errorf("%s: %v, want %v", filepath.Base(path), err, want)

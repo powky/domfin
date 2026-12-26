@@ -192,6 +192,34 @@ Mientras están, importar estados, guardar la contraseña de los PDF y
 `/backup` responden 409 con `{"error": "demo"}`: lo tuyo nunca cae en datos
 que se van a borrar. Tampoco ven la contraseña del llavero de un teléfono.
 
+## `/store`
+
+Cómo está la base y qué hacer cuando no abre. Mientras tanto, la API sigue
+corriendo y los endpoints con tus datos responden 503 con
+`{"error": "store_unavailable"}`. Siempre habla de la tuya, también con los
+datos de ejemplo puestos, y solo responde a esta computadora.
+
+- `GET /store`: cómo estaba la última vez que se miró, `{"status": "ok"}` o:
+
+  ```json
+  { "status": "failed", "reason": "damaged", "detail": "migrate: file is not a database (26)" }
+  ```
+
+  `reason` es `newer` (la hizo un Domfin más nuevo: hay que actualizar este),
+  `damaged` (SQLite no puede leerla, o no completa), `no_space` (no queda
+  espacio en el disco) o `failed` (cualquier otra cosa). `detail` es el error
+  tal como salió, para un reporte, sin la ruta del archivo.
+- `POST /store/check`: mira otra vez y responde igual. Si no había abierto, la
+  abre. Si está abierta, la lee completa (`PRAGMA quick_check`), y así
+  encuentra un daño que no impide abrirla: en ese caso los demás endpoints
+  siguen respondiendo con lo que se puede leer.
+- `POST /store/replace`: aparta la que no abre, o la dañada, y empieza una
+  vacía, donde se puede restaurar un respaldo. La anterior nunca se borra:
+  queda en la misma carpeta como `domfin-unreadable-2026-10-01-093015.db`, con
+  su `-wal` y su `-shm` si los tiene. Antes la mira otra vez: si está bien no
+  la toca, y responde 409 con `{"error": "store_ok"}`; si lo que falta es
+  espacio tampoco, y responde `no_space`.
+
 ## `/ledger/*`
 
 El libro: las cuentas y movimientos de todos los estados importados, ya

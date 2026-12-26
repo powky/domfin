@@ -9,15 +9,6 @@ import (
 	"modernc.org/sqlite"
 )
 
-var (
-	// ErrDamagedSnapshot is a snapshot SQLite can't read, or one that isn't
-	// Domfin's.
-	ErrDamagedSnapshot = errors.New("store: damaged snapshot")
-	// ErrNewerSnapshot is a snapshot from a Domfin newer than this one: it
-	// has migrations this version doesn't know.
-	ErrNewerSnapshot = errors.New("store: snapshot from a newer Domfin")
-)
-
 // Snapshot writes a consistent copy of the database to path, which mustn't
 // exist yet, while it keeps being used: what a backup is made from.
 func (s *Store) Snapshot(ctx context.Context, path string) error {
@@ -35,18 +26,18 @@ func CheckSnapshot(ctx context.Context, path string) error {
 	defer db.Close()
 	var integrity string
 	if err := db.QueryRowContext(ctx, `PRAGMA integrity_check`).Scan(&integrity); err != nil || integrity != "ok" {
-		return ErrDamagedSnapshot
+		return ErrDamaged
 	}
 	var version, settings int
 	if err := db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&version); err != nil {
-		return ErrDamagedSnapshot
+		return ErrDamaged
 	}
 	err = db.QueryRowContext(ctx, `SELECT count(*) FROM sqlite_schema WHERE type = 'table' AND name = 'settings'`).Scan(&settings)
 	if err != nil || version == 0 || settings == 0 {
-		return ErrDamagedSnapshot
+		return ErrDamaged
 	}
 	if version > len(migrations) {
-		return ErrNewerSnapshot
+		return ErrNewer
 	}
 	return nil
 }

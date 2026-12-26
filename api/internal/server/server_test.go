@@ -135,7 +135,7 @@ func TestLeave(t *testing.T) {
 	_, status := c.send("GET", "/backup", "", "")
 	last := status["last"].(map[string]any)["file"]
 	// A second apart, the next one has its own name.
-	c.api.backups.Now = laterThan(c.api.backups.Now)
+	c.api.user.backups.Now = laterThan(c.api.user.backups.Now)
 	c.api.Leave(t.Context())
 	_, status = c.send("GET", "/backup", "", "")
 	if status["last"].(map[string]any)["file"] == last {

@@ -132,7 +132,7 @@ func TestVaultTakesThePasswordInABackup(t *testing.T) {
 	}
 	backup := func() any {
 		// A minute apart, each has its own name.
-		computer.api.backups.Now = laterThan(computer.api.backups.Now)
+		computer.api.user.backups.Now = laterThan(computer.api.user.backups.Now)
 		code, answer := computer.send("POST", "/backup/run", "", "")
 		if code != 200 {
 			t.Fatalf("backup: %d %v", code, answer)
@@ -152,7 +152,7 @@ func TestVaultTakesThePasswordInABackup(t *testing.T) {
 		file any
 		want string
 	}{{without, "la del teléfono"}, {with, password}, {without, password}} {
-		phone.api.backups.Now = laterThan(phone.api.backups.Now)
+		phone.api.user.backups.Now = laterThan(phone.api.user.backups.Now)
 		if code, answer := phone.send("POST", "/backup/restore", "", body(map[string]any{"file": step.file})); code != 200 {
 			t.Fatalf("restore: %d %v", code, answer)
 		}

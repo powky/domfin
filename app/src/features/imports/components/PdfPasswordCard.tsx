@@ -9,8 +9,8 @@ import { usePdfPassword } from '../api/password';
 
 /**
  * The password statement PDFs open with, saved in domfin-api's local
- * database. It's typed here and never shown again. `onSaved` runs once
- * domfin-api has it.
+ * database or, on a phone, in its keychain. It's typed here and never shown
+ * again. `onSaved` runs once domfin-api has it.
  */
 export function PdfPasswordCard({ onSaved }: { onSaved?: () => void }) {
   const { t } = useTranslation();

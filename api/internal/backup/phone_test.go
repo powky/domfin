@@ -154,6 +154,17 @@ func TestLeave(t *testing.T) {
 	}
 }
 
+// Once stopped, nothing makes automatic backups: the database can go.
+func TestStop(t *testing.T) {
+	s := newService(t)
+	stop := s.Start(context.Background())
+	stop()
+	s.Imported()
+	if len(s.soon) != 1 {
+		t.Error("something still waits for imports")
+	}
+}
+
 // Two devices with the same folder prune each its own.
 func TestPruneLeavesOtherDevices(t *testing.T) {
 	ctx := context.Background()

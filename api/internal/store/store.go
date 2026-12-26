@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -424,14 +425,15 @@ func DefaultPath() string {
 }
 
 // Open opens (or creates) the database at path. The file only its owner can
-// read, since it holds bank data.
+// read, since it holds bank data. When it can't, the error is ErrNewer,
+// ErrDamaged or ErrNoSpace if it's one of those.
 func Open(path string) (*Store, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
-		return nil, err
+		return nil, explain(err)
 	}
 	file, err := os.OpenFile(path, os.O_RDONLY|os.O_CREATE, 0o600)
 	if err != nil {
-		return nil, err
+		return nil, explain(err)
 	}
 	file.Close()
 
@@ -442,11 +444,11 @@ func Open(path string) (*Store, error) {
 	s := &Store{db: db, path: path, now: time.Now}
 	if err := s.migrate(context.Background()); err != nil {
 		db.Close()
-		return nil, fmt.Errorf("migrate %s: %w", path, err)
+		return nil, explain(&fs.PathError{Op: "migrate", Path: path, Err: err})
 	}
 	if err := s.addDefaultCategories(context.Background()); err != nil {
 		db.Close()
-		return nil, fmt.Errorf("default categories in %s: %w", path, err)
+		return nil, explain(&fs.PathError{Op: "default categories", Path: path, Err: err})
 	}
 	return s, nil
 }
@@ -465,6 +467,9 @@ func (s *Store) migrate(ctx context.Context) error {
 	var version int
 	if err := s.db.QueryRowContext(ctx, `PRAGMA user_version`).Scan(&version); err != nil {
 		return err
+	}
+	if version > len(migrations) {
+		return fmt.Errorf("%w: version %d, and this one knows up to %d", ErrNewer, version, len(migrations))
 	}
 	for ; version < len(migrations); version++ {
 		tx, err := s.db.BeginTx(ctx, nil)

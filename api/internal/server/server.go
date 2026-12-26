@@ -44,24 +44,19 @@ type Config struct {
 // API answers every endpoint.
 type API struct {
 	http.Handler
-	backups *backup.Service
+	user *database
 }
 
 // New opens the database and returns the API. Without a database it still
-// answers the rate and the updates, and the rest says so.
+// answers the rate and the updates, and the rest says so (see database).
 func New(cfg Config) *API {
 	rateService := rates.NewService(rates.NewSource(&http.Client{Timeout: 30 * time.Second}), cfg.RateCache, log.Default())
 
-	db, err := store.Open(cfg.DBPath)
-	if err != nil {
-		log.Printf("sin base local, no se pueden importar estados ni leer el libro: %v", err)
-	}
-	backups := backup.New(db, version.Version)
-	backups.Cloud, backups.Device = cfg.Cloud, cfg.Device
-	user := dataRoutes(db, backups, cfg.Vault, rateService, cfg.PDFPassword)
-	if db != nil {
-		backups.Start(context.Background())
-	}
+	user := newDatabase(cfg.DBPath, func(db *store.Store) (http.Handler, *backup.Service) {
+		backups := backup.New(db, version.Version)
+		backups.Cloud, backups.Device = cfg.Cloud, cfg.Device
+		return dataRoutes(db, backups, cfg.Vault, rateService, cfg.PDFPassword), backups
+	})
 	try := newTrial(filepath.Join(filepath.Dir(cfg.DBPath), "domfin-demo.db"), func(db *store.Store) http.Handler {
 		return dataRoutes(db, nil, nil, rateService, cfg.PDFPassword)
 	})
@@ -80,17 +75,16 @@ func New(cfg Config) *API {
 		mux.Handle(path, data)
 	}
 	mux.Handle("/demo", try.serve())
+	storeHandler := user.serve()
+	mux.Handle("/store", storeHandler)
+	mux.Handle("/store/", storeHandler)
 	mux.Handle("/", allowCORS(public))
-	return &API{Handler: mux, backups: backups}
+	return &API{Handler: mux, user: user}
 }
 
 // Leave makes the backup that's due as the user leaves the app, on a phone
 // (see backup.Service.Leave).
-func (a *API) Leave(ctx context.Context) {
-	if a.backups.Store != nil {
-		a.backups.Leave(ctx)
-	}
-}
+func (a *API) Leave(ctx context.Context) { a.user.leave(ctx) }
 
 // dataRoutes serves what's in a database. backups are its own, nil for one
 // that isn't backed up, and vault keeps the user's password out of it: the

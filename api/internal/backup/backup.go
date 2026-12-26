@@ -474,9 +474,9 @@ func (s *Service) Restore(ctx context.Context, folder, name, password, recoveryK
 		return "", err
 	}
 	switch err := store.CheckSnapshot(ctx, plain); {
-	case errors.Is(err, store.ErrNewerSnapshot):
+	case errors.Is(err, store.ErrNewer):
 		return "", ErrNewer
-	case errors.Is(err, store.ErrDamagedSnapshot):
+	case errors.Is(err, store.ErrDamaged):
 		return "", ErrDamaged
 	case err != nil:
 		return "", err
