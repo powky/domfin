@@ -20,6 +20,7 @@ import (
 //	GET    /backup/files     ?folder= the backups in a folder, to restore one
 //	POST   /backup/files     the files of a backup picked by hand, as a form: where they wait, like GET
 //	POST   /backup/key       a new recovery key, for a phone's keychain to have before setup
+//	POST   /backup/key/check {"recoveryKey"}: whether it's the one backups are made with now
 //	POST   /backup/setup     {"folder", "password" or "recoveryKey"}: starts backing up; answers {"recoveryKey"} with a new key
 //	POST   /backup/run       makes a backup now
 //	PUT    /backup/password  {"password" or "recoveryKey", "newPassword"}
@@ -35,6 +36,7 @@ func Handler(s *Service) http.Handler {
 	mux.HandleFunc("GET /backup/files", s.serveFiles)
 	mux.HandleFunc("POST /backup/files", s.serveReceive)
 	mux.HandleFunc("POST /backup/key", s.serveKey)
+	mux.HandleFunc("POST /backup/key/check", s.serveCheckKey)
 	mux.HandleFunc("POST /backup/setup", s.serveSetup)
 	mux.HandleFunc("POST /backup/run", s.serveRun)
 	mux.HandleFunc("PUT /backup/password", s.servePassword)
@@ -137,6 +139,20 @@ func (s *Service) serveKey(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]string{"recoveryKey": key})
+}
+
+func (s *Service) serveCheckKey(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		RecoveryKey string `json:"recoveryKey"`
+	}
+	if !decode(w, r, &body) {
+		return
+	}
+	if err := s.CheckKey(r.Context(), body.RecoveryKey); err != nil {
+		writeError(w, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // writeFiles answers with the backups in a folder.

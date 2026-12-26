@@ -25,7 +25,9 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
 | `cmd/api` | Arma el servidor: rutas públicas con CORS abierto y rutas con datos del banco detrás de `localonly`. |
 | `cmd/statements` | CLI para importar PDF (sueltos, en carpetas o en .zip) y ver la cobertura por mes. |
 | `cmd/glyphs` | Encuentra caracteres nuevos para `internal/gridocr/popular.atlas`. |
-| `cmd/demo` | Llena una base nueva con datos inventados: para probar la app sin datos reales y para las capturas del README. |
+| `cmd/demo` | Llena una base nueva con los datos inventados de `internal/demo`: para probar la app sin datos reales y para las capturas del README. |
+| `internal/demo` | Los datos inventados, también detrás de `/demo` (*Ver con datos de ejemplo*). |
+| `internal/server` | Arma la API para `cmd/api` y para el teléfono (`mobile`), y cambia entre tu base y la de ejemplo (`/demo`). |
 | `internal/rates` | Tasa USD/DOP del BCRD con caché diaria y la serie histórica. |
 | `internal/pdftext` | Texto de un PDF como líneas de celdas (descifra con pdfcpu). |
 | `internal/gridocr` | OCR de cuadrícula para los estados escaneados. |
@@ -36,9 +38,9 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
 | `internal/assets` | Activos que ningún estado muestra (inmueble en plano con su plan de pagos, acciones, fondo de pensiones, vehículo que se deprecia), deudas fuera de tus estados (por movimientos vinculados o por plan de cuotas) y su valor. |
 | `internal/books` | Endpoints `/ledger/*`. |
 | `internal/merchants` | El nombre de cada movimiento: comercios conocidos, operaciones del banco, transferencias y lo demás limpio. |
-| `internal/accounts` | `GET /accounts` con balances de fin de mes. |
+| `internal/accounts` | `/accounts`: las cuentas con sus balances de fin de mes, y las que se agregan a mano. |
 | `internal/localonly` | Guard para los endpoints con datos del banco. |
-| `internal/backup` | Respaldos cifrados con age en una carpeta de nube: su clave, los automáticos, restaurar y las carpetas que detecta (`/backup/*`). |
+| `internal/backup` | Respaldos cifrados con age en una carpeta de nube (en el iPhone, la de la app en iCloud Drive): su clave, los automáticos, restaurar y las carpetas que detecta (`/backup/*`). |
 | `internal/updates` | Último release de Domfin en GitHub (`GET /updates`). |
 | `internal/version` | Versión de Domfin (la misma de la app) y repositorio de los releases. |
 | `internal/testpdf` | Genera PDF sintéticos (texto, cifrados y escaneados) para los tests. |
@@ -73,7 +75,7 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
   ejemplos o tests. `.gitignore` ya excluye `*.pdf` y `*.db`.
 - La contraseña de respaldo y la clave de recuperación nunca van a un log ni
   a una respuesta: la clave sale una sola vez, al crearla
-  (`POST /backup/setup`).
+  (`POST /backup/setup`, o `POST /backup/key` para el llavero del iPhone).
 
 ## Trampas conocidas
 
@@ -86,5 +88,7 @@ DOMFIN_DATA_DIR=/tmp/domfin-demo go run ./cmd/demo   # base con datos inventados
   CDN antes que el parser.
 - Los estados de cuentas bancarias no traen referencias: el id de un
   movimiento es la fecha de corte más la línea (`2026-08-20#3`).
+- En iOS y Android, Go no sabe la zona horaria (`time.Local` es UTC): la app
+  se la dice con `mobile.SetDevice` antes de arrancar.
 - Una transferencia entre dos cuentas bancarias solo se empareja cuando un
   lado nombra los últimos 4 del otro.

@@ -329,6 +329,27 @@ Cuando llega el estado que lo trae, el movimiento del banco toma su lugar
 Solo se borran los agregados a mano (`DELETE /ledger/movements/{id}`), con
 su categoría, marcas y vínculo; los importados se ocultan.
 
+## Cuentas agregadas a mano
+
+Para un banco cuyos estados Domfin no lee, o antes de importar el primero,
+una cuenta de ahorro, corriente o tarjeta se agrega a mano (`POST /accounts`,
+tablas `manual_accounts` y `manual_balances`). Es una cuenta más del libro
+(`manual` en `store.Accounts`), y sus movimientos son los que le agregas.
+
+- **Su id** es el que le daría su estado si dices los últimos 4 dígitos
+  (`popular:savings:1234:DOP`). Cuando se importa el primero, la cuenta del
+  estado toma su lugar (`adoptAccount`, en la misma transacción) y sus
+  movimientos quedan pendientes de los del estado, como cualquier otro
+  agregado a mano. También si le pusiste ahorro a una corriente, o al revés.
+  Sin los últimos 4, el id lleva un número propio (`m…`) y no se une a nada.
+- **Su balance** es el que dices a una fecha, y se mueve con lo que agregas
+  después: lo posterior a ese día, y lo de ese mismo día que agregaste luego
+  (por eso se guarda el último movimiento que había, `last_movement`). Lo
+  anterior no lo cambia; dice cuánto había antes. Cada balance nuevo empieza
+  de nuevo desde ahí, y los anteriores quedan para los meses pasados. En una
+  tarjeta es lo que debes: una compra lo sube y un pago lo baja.
+- Borrarla borra sus movimientos.
+
 ## Efectivo
 
 Lo que sacas del cajero no es un gasto todavía: pasa de tu cuenta a tu

@@ -86,8 +86,14 @@ func TestPhoneBacksUpWithItsOwnKey(t *testing.T) {
 		t.Errorf("status without iCloud %+v, %v", status, err)
 	}
 
-	// Another key opens nothing there.
+	// Another key opens nothing there, and isn't the one in use.
 	stranger, _ := NewKey()
+	if err := other.CheckKey(ctx, key); err != nil {
+		t.Errorf("its own key: %v", err)
+	}
+	if err := other.CheckKey(ctx, stranger); !errors.Is(err, ErrWrongKey) {
+		t.Errorf("checking another key: %v", err)
+	}
 	if _, err := newPhone(t, moved).Setup(ctx, moved, "", stranger); !errors.Is(err, ErrWrongKey) {
 		t.Errorf("another key: %v", err)
 	}

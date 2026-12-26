@@ -113,9 +113,10 @@ del Banco Popular). La app la guarda desde *Configuración*.
 - Se guarda en la base local (solo legible por tu usuario). La guardada gana
   sobre `STATEMENTS_PDF_PASSWORD`, que queda como respaldo.
 
-## `GET /accounts`
+## `/accounts`
 
-Las cuentas que salen de los estados importados, una por moneda (una tarjeta
+`GET /accounts` da las cuentas que salen de los estados importados y las que
+agregas a mano (`"manual": true`), una por moneda (una tarjeta
 que factura en pesos y dólares son dos), con su balance más reciente y el de
 fin de cada mes del rango (`?from=2026-01&to=2026-09`; sin rango, los doce
 meses hasta el último estado). Montos en centavos, como los imprime el banco:
@@ -144,7 +145,44 @@ préstamo.
   `certificate`; `asOf` es la fecha del último estado o historial.
 - El balance de un mes es el que queda después del último movimiento
   registrado hasta su fin; antes del primer estado de la cuenta es `null`.
+- En una cuenta agregada a mano, el balance es el que dijiste más los
+  movimientos que le agregaste después, y `asOf`, la fecha del último de los
+  dos.
 - Solo responde a esta computadora y a páginas servidas desde `localhost`.
+
+Las cuentas a mano sirven para un banco cuyos estados Domfin no lee, o antes
+del primer estado (ver *Cuentas agregadas a mano* en
+[modelo-de-datos.md](modelo-de-datos.md)):
+
+- `POST /accounts` `{"institution", "kind", "name", "last4"?, "currency",
+  "balance", "date", "creditLimit"?}`: agrega una y responde `{"id"}`.
+  `institution` es el id de un banco conocido (`popular`) o el nombre de
+  cualquier otro; `kind`, `savings`, `checking` o `credit_card`; `currency`,
+  `DOP` o `USD`; `balance`, en centavos, lo que tiene (o lo que debes en una
+  tarjeta) el día `date`.
+- `PUT /accounts/{id}` `{"name"?, "creditLimit"?, "balance"?, "date"}`: cambia
+  lo que venga. Un balance nuevo cuenta desde `date`, con los movimientos que
+  ya agregaste incluidos.
+- `DELETE /accounts/{id}`: la borra con sus movimientos.
+
+Los errores son `{"error": "<código>"}`: `invalid`, `exists` (ya hay una con
+ese banco, tipo, últimos 4 y moneda) y `not_found` (también para las que
+vienen de un estado, que no se cambian).
+
+## `/demo`
+
+Datos inventados para ver Domfin antes de traer los tuyos (`internal/demo`,
+los mismos de `cmd/demo`), en una base aparte, `domfin-demo.db`, junto a la
+tuya, que no se toca.
+
+- `GET /demo`: `{"on": false}`.
+- `PUT /demo` `{"on": true}`: los crea al día de hoy, y todos los endpoints
+  con datos responden con ellos, también después de reiniciar. Con `false`,
+  se borran y vuelven los tuyos.
+
+Mientras están, importar estados, guardar la contraseña de los PDF y
+`/backup` responden 409 con `{"error": "demo"}`: lo tuyo nunca cae en datos
+que se van a borrar.
 
 ## `/ledger/*`
 
@@ -187,18 +225,33 @@ los de estados de cuenta, solo responden a esta computadora.
   elegir una contraseña.
 - `GET /backup/places`: las carpetas de nube de esta computadora, con
   `service` (`icloud`, `google-drive`, `dropbox` u `onedrive`), `account` si
-  la carpeta lo dice, `folder` (la de Domfin dentro) y `hasBackups`.
+  la carpeta lo dice, `folder` (la de Domfin dentro) y `hasBackups`. En una
+  Mac también sale la del iPhone, con `restoreOnly`: sirve para restaurar
+  aquí sus respaldos, no para guardar los de la Mac.
 - `POST /backup/setup` `{"folder", "password"}`: los activa. Con una clave
   nueva responde `{"recoveryKey": "AGE-SECRET-KEY-PQ-1…"}`, la única vez que
   sale; si la carpeta ya tiene respaldos, la contraseña tiene que abrirlos,
-  se sigue usando su clave y responde `{"recoveryKey": ""}`.
+  se sigue usando su clave y responde `{"recoveryKey": ""}`. Con
+  `"recoveryKey"` en vez de contraseña usa esa clave, que tiene que abrir los
+  respaldos que ya haya; así los activa el iPhone, que la guarda en su
+  llavero.
+- `POST /backup/key`: una clave nueva, `{"recoveryKey"}`, para guardarla antes
+  de activar los respaldos con ella. `POST /backup/key/check`
+  `{"recoveryKey"}` responde 204 si es la que usan los respaldos de ahora, o
+  `wrong_key`: un llavero puede tener varias.
 - `POST /backup/run`: respalda ahora: `{"backup": {"file", "at", "bytes"}}`.
 - `PUT /backup` `{"automatic"?, "folder"?}`: los automáticos y la carpeta.
   Responde como `GET /backup`.
 - `PUT /backup/password` `{"password"` o `"recoveryKey", "newPassword"}`:
   cambia la contraseña; los respaldos no cambian.
 - `GET /backup/files?folder=…`: los respaldos de una carpeta, del más nuevo
-  al más viejo, y si tiene la clave (`hasKey`).
+  al más viejo, y si tiene la clave (`hasKey`). `device` dice cuáles hizo un
+  teléfono (`iphone` o `ipad`).
+- `POST /backup/files` (formulario, campo `files`): los archivos de un
+  respaldo elegidos a mano, para donde Domfin no puede abrir la carpeta (un
+  teléfono). Los reconoce por su contenido, los guarda aparte y responde como
+  `GET`, con la `folder` desde la que se restauran. Restaurar desde ahí no
+  cambia dónde se guardan los respaldos de este dispositivo.
 - `POST /backup/restore` `{"folder", "file", "password"` o `"recoveryKey"}`:
   reemplaza la base por la del respaldo sin reiniciar la API y deja una copia
   de la anterior junto a ella: `{"safetyCopy": "…/domfin-antes-de-restaurar-2026-10-01-101500.db"}`

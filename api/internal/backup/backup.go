@@ -264,6 +264,26 @@ func NewKey() (string, error) {
 	return id.String(), nil
 }
 
+// CheckKey says whether a key is the one backups are made with now, for
+// whoever keeps several: ErrWrongKey when it isn't.
+func (s *Service) CheckKey(ctx context.Context, key string) error {
+	cfg, ok, err := s.config(ctx)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return ErrNotConfigured
+	}
+	id, err := parseRecoveryKey(key)
+	if err != nil {
+		return err
+	}
+	if id.Recipient().String() != cfg.Recipient {
+		return ErrWrongKey
+	}
+	return nil
+}
+
 // opensNewest checks that a key opens the newest backup in folder, if any.
 func opensNewest(folder string, id *age.HybridIdentity) error {
 	files, _, err := List(folder)
