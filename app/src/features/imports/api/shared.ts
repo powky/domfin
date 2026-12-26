@@ -53,15 +53,19 @@ export async function takeShared(): Promise<StatementFile[]> {
   }
 }
 
-/** Once the queue stops: deletes the copies, unless some file is still to be tried again. */
-export async function settleShared(pending: boolean) {
+/**
+ * Once the queue stops: deletes the copies, unless some file is still to be
+ * tried again. One that only waits for its password doesn't come back the
+ * next time the app opens; one that Domfin couldn't take in does.
+ */
+export async function settleShared(remaining: 'nothing' | 'password' | 'failed') {
   if (taken === null || taking) return;
   try {
     const { getSharedPayloads } = await import('expo-sharing');
     // One that came in the meantime isn't imported yet.
     if (signatureOf(getSharedPayloads()) !== taken) return;
-    if (!pending) await forgetShared();
-    else if (keepsShares) await AsyncStorage.setItem(LEFT_KEY, taken);
+    if (remaining === 'nothing') await forgetShared();
+    else if (remaining === 'password' && keepsShares) await AsyncStorage.setItem(LEFT_KEY, taken);
   } catch {
     // They stay until the next share.
   }

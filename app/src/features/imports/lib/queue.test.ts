@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import type { ImportResult } from '../types';
-import { canRetry, isZip, needsPassword, progressOf, sharedStatements, type QueuedStatement, type SharedPayload } from './queue';
+import { canRetry, isZip, needsPassword, progressOf, remaining, sharedStatements, type QueuedStatement, type SharedPayload } from './queue';
 
 let next = 0;
 
@@ -43,6 +43,15 @@ describe('the import queue', () => {
     assert.equal(canRetry(entry({ state: 'done', results: [{ file: 'otro.pdf', status: 'skipped', reason: 'unsupported' }] })), false);
     assert.equal(canRetry(entry({ state: 'done', results: [{ file: 'estado.pdf', status: 'added' }] })), false);
     assert.equal(canRetry(entry()), false);
+  });
+
+  it('tells what waits for its password from what couldn’t be taken in', () => {
+    const added = entry({ state: 'done', results: [{ file: 'estado.pdf', status: 'added' }] });
+    assert.equal(remaining([]), 'nothing');
+    assert.equal(remaining([added, entry(failed('unreadable'))]), 'nothing');
+    assert.equal(remaining([added, entry(failed('wrong_password'))]), 'password');
+    assert.equal(remaining([entry(failed('missing_password')), entry({ state: 'error', error: 'offline' })]), 'failed');
+    assert.equal(remaining([entry(failed('not_saved'))]), 'failed');
   });
 
   it('asks for the password only when a PDF needs it', () => {

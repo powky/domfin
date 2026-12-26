@@ -42,6 +42,20 @@ export function needsPassword(entries: readonly QueuedStatement[]) {
   );
 }
 
+/**
+ * What's left of some files once the queue stops: nothing, only what waits
+ * for its password, or something that Domfin couldn't take in.
+ */
+export function remaining(entries: readonly QueuedStatement[]): 'nothing' | 'password' | 'failed' {
+  const left = entries.filter(canRetry);
+  if (left.length === 0) return 'nothing';
+  const waits = (reason: string | undefined) => reason === 'missing_password' || reason === 'wrong_password';
+  const failed = (entry: QueuedStatement) =>
+    entry.state === 'error' ||
+    (entry.results ?? []).some(({ status, reason }) => status === 'failed' && RETRYABLE.has(reason ?? '') && !waits(reason));
+  return left.some(failed) ? 'failed' : 'password';
+}
+
 /** How far the queue is: the files finished, the one going (1-based) and how many there are. */
 export function progressOf(entries: readonly QueuedStatement[]) {
   const finished = entries.filter((entry) => entry.state === 'done' || entry.state === 'error').length;
