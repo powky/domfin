@@ -14,5 +14,9 @@ export const updates = {
     upToDate: 'You have the latest version.',
     howTo: 'To update, pull the new version (git pull) and follow the steps in the README.',
     privacy: 'Domfin checks GitHub for new releases at most twice a day, and only asks about its own repository.',
+    /** The phone's app, which its store updates. */
+    support: 'Help and questions',
+    source: 'Source code',
+    openSource: 'Domfin is free and open source, under the MIT license.',
   },
 };

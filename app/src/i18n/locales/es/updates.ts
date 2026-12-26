@@ -15,5 +15,8 @@ export const updates = {
     upToDate: 'Tienes la última versión.',
     howTo: 'Para actualizar, baja la versión nueva (git pull) y sigue los pasos del README.',
     privacy: 'Domfin revisa los releases en GitHub como mucho dos veces al día, y solo pregunta por su propio repositorio.',
+    support: 'Ayuda y preguntas',
+    source: 'Código fuente',
+    openSource: 'Domfin es gratis y de código abierto, con licencia MIT.',
   },
 } satisfies Translation<typeof en>;

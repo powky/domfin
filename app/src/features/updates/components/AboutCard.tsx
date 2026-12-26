@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { ExternalLink } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { Linking, View } from 'react-native';
@@ -5,10 +6,38 @@ import { StyleSheet } from 'react-native-unistyles';
 
 import { Button, Card, Text } from '@/components/ui';
 
-import { useUpdates } from '../api/useUpdates';
+import { updatedByStore, useUpdates } from '../api/useUpdates';
+import { SOURCE_URL, SUPPORT_URL } from '../lib/links';
 
-/** Which versions are running, and whether a newer release is out on GitHub. */
+/**
+ * Which versions are running, and whether a newer release is out on GitHub;
+ * on a phone, only the app's, with its privacy policy and where to ask.
+ */
 export function AboutCard() {
+  return updatedByStore ? <PhoneAbout /> : <ComputerAbout />;
+}
+
+function PhoneAbout() {
+  const { t } = useTranslation();
+  const { app } = useUpdates();
+  return (
+    <Card title={t('updates.title')}>
+      <VersionRow label={t('updates.app')} version={app} />
+      <View style={styles.actions}>
+        <Link href="/privacy" asChild>
+          <Button label={t('policy.title')} />
+        </Link>
+        <Button icon={ExternalLink} label={t('updates.support')} onPress={() => Linking.openURL(SUPPORT_URL)} />
+        <Button icon={ExternalLink} label={t('updates.source')} onPress={() => Linking.openURL(SOURCE_URL)} />
+      </View>
+      <Text variant="caption" tone="tertiary">
+        {t('updates.openSource')}
+      </Text>
+    </Card>
+  );
+}
+
+function ComputerAbout() {
   const { t } = useTranslation();
   const { status, app, api, latest, url, available } = useUpdates();
   return (
@@ -54,5 +83,10 @@ const styles = StyleSheet.create((theme) => ({
   text: {
     flex: 1,
     minWidth: 0,
+  },
+  actions: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.space[2],
   },
 }));
