@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { refreshLiveAccounts } from '@/features/accounts';
 // Not the feature's index, which brings its screens: this only reads the data again.
 import { reloadData } from '@/features/backup/api/restored';
+import { refreshLedger } from '@/features/ledger';
 import { ApiError, apiSend, reconnect } from '@/services/api/client';
 
 import { DomfinEngine } from '../../../../modules/domfin-engine';
@@ -52,7 +53,7 @@ async function attempt(what: Attempt): Promise<boolean> {
   set({ ...state, trying: what, failed: null });
   const { problem, opens } = await tryToOpen(shown, DomfinEngine !== null, {
     ask: () => ask(what),
-    accountsLoad: refreshLiveAccounts,
+    dataLoads: async () => (await Promise.all([refreshLiveAccounts(), refreshLedger()])).every(Boolean),
     reload: reloadData,
   });
   // Only now, with the data back: the app opens on it, instead of on what couldn't be loaded.

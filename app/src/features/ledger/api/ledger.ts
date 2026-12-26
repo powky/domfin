@@ -16,7 +16,7 @@ function monthEnd(month: string) {
 const TO = monthEnd(LEDGER_MONTHS[LEDGER_MONTHS.length - 1]);
 
 let state: LedgerState = { status: 'loading', accounts: [], movements: [], hidden: [], groups: [], categories: [] };
-let request: Promise<void> | null = null;
+let request: Promise<boolean> | null = null;
 const listeners = new Set<() => void>();
 
 const subscribe = (listener: () => void) => {
@@ -48,8 +48,8 @@ export function patchMovements(ids: ReadonlySet<string>, patch: Partial<Pick<Led
   set({ ...state, ...split(all) });
 }
 
-/** Asks domfin-api for the ledger again, e.g. after importing statements. */
-export function refreshLedger(): Promise<void> {
+/** Asks domfin-api for the ledger again, e.g. after importing statements, and answers whether it came. */
+export function refreshLedger(): Promise<boolean> {
   request ??= Promise.all([
     apiGet<{ accounts: LedgerAccount[]; movements: LedgerMovement[] }>(`/ledger/movements?from=${FROM}&to=${TO}`),
     apiGet<{ groups: LedgerGroup[]; categories: LedgerCategory[] }>('/ledger/categories'),
@@ -60,9 +60,15 @@ export function refreshLedger(): Promise<void> {
     .catch(() => set({ ...state, status: 'offline' }))
     .finally(() => {
       request = null;
-    });
+    })
+    .then(() => state.status === 'ready');
   return request;
 }
+
+const isOffline = () => state.status === 'offline';
+
+/** Whether the ledger couldn't be loaded the last time it was asked for. It only watches: it never asks for it itself. */
+export const useLedgerOffline = () => useSyncExternalStore(subscribe, isOffline, isOffline);
 
 /**
  * Every account and classified movement of the months screens show, from

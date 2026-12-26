@@ -68,10 +68,10 @@ describe('afterAsking', () => {
 
 describe('tryToOpen', () => {
   /** Tries on a phone, from the page of a damaged database, and says what it took. */
-  async function tried(asked: Asked, accountsLoad: boolean) {
-    const load = mock.fn(async () => accountsLoad);
+  async function tried(asked: Asked, dataLoads: boolean) {
+    const load = mock.fn(async () => dataLoads);
     const reload = mock.fn(async () => undefined);
-    const result = await tryToOpen(damaged, PHONE, { ask: async () => asked, accountsLoad: load, reload });
+    const result = await tryToOpen(damaged, PHONE, { ask: async () => asked, dataLoads: load, reload });
     return { ...result, askedForAccounts: load.mock.callCount(), reloaded: reload.mock.callCount() };
   }
 

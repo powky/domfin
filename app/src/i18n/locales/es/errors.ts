@@ -39,7 +39,7 @@ export const errors = {
       startOver: {
         action: 'Empezar de nuevo',
         title: '¿Empezar con un archivo vacío?',
-        body: 'Domfin aparta el archivo que no abre, sin borrarlo, y empieza con uno vacío. Después puedes restaurar un respaldo, si tienes uno, o importar tus estados otra vez.',
+        body: 'Domfin aparta el archivo que no abre, sin borrarlo, y empieza con uno vacío. Después puedes restaurar un respaldo, si tienes uno, o importar tus estados otra vez. Si no restauras ninguno, los respaldos quedan apagados hasta que los actives de nuevo.',
         confirm: 'Empezar con uno vacío',
         working: 'Empezando de nuevo…',
         cancel: 'Cancelar',

@@ -42,7 +42,7 @@ export const errors = {
       startOver: {
         action: 'Start over',
         title: 'Start with an empty file?',
-        body: 'Domfin sets the file that doesn’t open aside, without deleting it, and starts with an empty one. Then you can restore a backup, if you have one, or import your statements again.',
+        body: 'Domfin sets the file that doesn’t open aside, without deleting it, and starts with an empty one. Then you can restore a backup, if you have one, or import your statements again. If you don’t restore any, backups stay off until you turn them on again.',
         confirm: 'Start with an empty one',
         working: 'Starting over…',
         cancel: 'Cancel',

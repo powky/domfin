@@ -42,11 +42,11 @@ export function afterAsking(
   };
 }
 
-/** What trying to open the data takes: asking `/store`, loading the accounts and, once there's data, all of it. */
+/** What trying to open the data takes: asking `/store`, loading what every screen needs and, once there's data, all of it. */
 type Means = {
   ask: () => Promise<Asked>;
-  /** Loads them again, and says whether it could. */
-  accountsLoad: () => Promise<boolean>;
+  /** Loads the accounts and the ledger again, and says whether it could. */
+  dataLoads: () => Promise<boolean>;
   reload: () => Promise<void>;
 };
 
@@ -54,11 +54,11 @@ type Means = {
  * Tries to open the data, or to replace it: what still keeps it from opening,
  * if anything, and whether there's data to go on with.
  */
-export async function tryToOpen(shown: StoreProblem | null, onPhone: boolean, { ask, accountsLoad, reload }: Means) {
+export async function tryToOpen(shown: StoreProblem | null, onPhone: boolean, { ask, dataLoads, reload }: Means) {
   const found = afterAsking(shown, await ask(), onPhone);
   // A damaged database can still open and answer with what's readable, which
   // is better than a page in its place that only offers to start over.
-  const opens = found.reload || (found.problem !== null && (await accountsLoad()));
+  const opens = found.reload || (found.problem !== null && (await dataLoads()));
   if (opens) await reload();
   return { problem: opens ? null : found.problem, opens };
 }

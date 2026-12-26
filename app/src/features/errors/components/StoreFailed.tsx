@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui';
+// Not the feature's index, which brings its screens.
+import { startOver as markStartedOver } from '@/features/start/api/welcome';
 
 import { checkStore, replaceStore, useStoreState } from '../api/store';
 import { canStartOver, type StoreProblem } from '../lib/store';
@@ -30,9 +32,13 @@ export function StoreFailed({ problem }: { problem: StoreProblem }) {
   const busy = trying !== null;
 
   const startOver = async () => {
+    if (!(await replaceStore())) {
+      setAsking(false);
+      return;
+    }
     // The start screen is where a backup comes back from, iCloud's too.
-    if (await replaceStore()) router.replace('/');
-    else setAsking(false);
+    markStartedOver();
+    router.replace('/');
   };
 
   if (asking) {

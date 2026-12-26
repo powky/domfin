@@ -1,4 +1,4 @@
-export { refreshLedger, useLedger } from './api/ledger';
+export { refreshLedger, useLedger, useLedgerOffline } from './api/ledger';
 export { addMovement, deleteMovements, markMovements, renameMerchant, type NewMovement } from './api/movements';
 export {
   deleteAsset,

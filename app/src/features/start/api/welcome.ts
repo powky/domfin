@@ -38,6 +38,14 @@ function markSeen(name: Seen) {
 export const markWelcomed = () => markSeen('welcome');
 export const putStepsAway = () => markSeen('steps');
 
+/** Starting over with an empty file: they know Domfin, but backups are off again and the first steps say so. */
+export function startOver() {
+  markWelcomed();
+  seen.steps = false;
+  AsyncStorage.removeItem(KEYS.steps).catch(() => undefined);
+  notify();
+}
+
 const welcomed = () => seen.welcome;
 const stepsAway = () => seen.steps;
 
