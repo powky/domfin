@@ -6,6 +6,8 @@ type DomfinEngineModule = {
    * token each request carries (other apps on the phone reach 127.0.0.1 too).
    */
   start(): Promise<{ port: number; token: string }>;
+  /** Only on iOS: whether the system's own prompt is over the app (see setPrompting). */
+  setPrompting?(prompting: boolean): void;
 } & Partial<CloudModule>;
 
 /**
@@ -34,3 +36,10 @@ export const DomfinCloud: CloudModule | null =
   DomfinEngine?.refreshCloud && DomfinEngine.findBackups && DomfinEngine.readBackupKeys && DomfinEngine.saveBackupKey
     ? (DomfinEngine as DomfinEngineModule & CloudModule)
     : null;
+
+/**
+ * Around the system's prompt for Face ID. iOS covers Domfin whenever it's out
+ * of front (ios/PrivacyCover.swift), and that prompt takes it out: without
+ * this, the screen behind would blink.
+ */
+export const setPrompting = (prompting: boolean) => DomfinEngine?.setPrompting?.(prompting);

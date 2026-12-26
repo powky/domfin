@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
 
+import { runErrand } from '@/features/lock';
+
 import { importStatements } from './importQueue';
 
 /**
@@ -27,7 +29,7 @@ export function useStatementPicker() {
     let picked;
     try {
       const { getDocumentAsync } = await import('expo-document-picker');
-      picked = await getDocumentAsync({ type: PICKABLE, multiple: true, base64: false });
+      picked = await runErrand(() => getDocumentAsync({ type: PICKABLE, multiple: true, base64: false }));
     } catch {
       setUnavailable(true);
       return;

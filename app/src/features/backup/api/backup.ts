@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { runErrand } from '@/features/lock';
 import { apiDelete, apiGet, apiPostForm, apiSend } from '@/services/api/client';
 
 import { DomfinCloud } from '../../../../modules/domfin-engine';
@@ -80,7 +81,7 @@ export async function listBackups(folder: string) {
  */
 export async function pickBackup(): Promise<BackupListing | null> {
   const { getDocumentAsync } = await import('expo-document-picker');
-  const picked = await getDocumentAsync({ type: '*/*', multiple: true, base64: false });
+  const picked = await runErrand(() => getDocumentAsync({ type: '*/*', multiple: true, base64: false }));
   if (picked.canceled) return null;
   const form = new FormData();
   for (const { uri, name, mimeType, file } of picked.assets) {

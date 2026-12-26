@@ -10,6 +10,7 @@ import { CurrencyCard } from '@/features/currency';
 import { useDemo } from '@/features/demo';
 import { PdfPasswordCard } from '@/features/imports';
 import { PayrollCard, RulesCard } from '@/features/ledger';
+import { LockCard, canLock } from '@/features/lock';
 import { AboutCard } from '@/features/updates';
 
 import { AppearanceCard } from './AppearanceCard';
@@ -18,8 +19,9 @@ import { LanguageCard } from './LanguageCard';
 
 /** The screen's cards, in order: a feature adds its settings by adding its card here. */
 const sections: ComponentType[] = [
-  PdfPasswordCard,
+  ...(canLock ? [LockCard] : []),
   BackupCard,
+  PdfPasswordCard,
   PayrollCard,
   RulesCard,
   LanguageCard,

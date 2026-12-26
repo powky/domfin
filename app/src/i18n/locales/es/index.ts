@@ -10,6 +10,7 @@ import { common } from './common';
 import { currency } from './currency';
 import { imports } from './imports';
 import { loans } from './loans';
+import { lock } from './lock';
 import { netWorth } from './netWorth';
 import { policy } from './policy';
 import { possessions } from './possessions';
@@ -40,5 +41,6 @@ export const es = {
   ...updates,
   ...backup,
   ...start,
+  ...lock,
   ...policy,
 } satisfies Translation<Dictionary>;

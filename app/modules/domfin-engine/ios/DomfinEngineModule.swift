@@ -8,6 +8,16 @@ public class DomfinEngineModule: Module {
   public func definition() -> ModuleDefinition {
     Name("DomfinEngine")
 
+    // From the start, whether or not the app has a lock.
+    OnCreate {
+      DispatchQueue.main.async { PrivacyCover.shared.start() }
+    }
+
+    // Whether the system's prompt for Face ID is over the app.
+    Function("setPrompting") { (prompting: Bool) in
+      DispatchQueue.main.async { PrivacyCover.shared.prompting = prompting }
+    }
+
     // Starts the engine, with its database in Application Support/Domfin,
     // and returns its port and the token its requests need. Again, the same.
     AsyncFunction("start") { () -> [String: Any] in

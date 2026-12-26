@@ -1,5 +1,6 @@
 package expo.modules.domfinengine
 
+import android.os.Build
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -19,6 +20,15 @@ class DomfinEngineModule : Module() {
       mobile.Mobile.setDevice("", TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1000L)
       val port = mobile.Mobile.start(File(context.filesDir, "Domfin").path)
       mapOf("port" to port, "token" to mobile.Mobile.token())
+    }
+
+    // The recent apps show a blank card instead of the user's amounts, and
+    // they can still take screenshots. Android 12 and earlier can't tell the
+    // two apart.
+    OnActivityEntersForeground {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        appContext.currentActivity?.setRecentsScreenshotEnabled(false)
+      }
     }
   }
 }
