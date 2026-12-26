@@ -45,6 +45,8 @@ const NO_DROPDOWN_FILTERS: DropdownFilters = {
 export type TransactionsCardProps = {
   data: TransactionsData;
   range: MonthRange;
+  /** Opens with the form to add one. */
+  startAdding?: boolean;
 };
 
 /** A rule to offer after filing transfers to someone under a category. */
@@ -58,13 +60,13 @@ function sharedRecipient(transactions: readonly Transaction[]): Recipient | null
 }
 
 /** Search, filters, summary and the day-grouped list, in one card. */
-export function TransactionsCard({ data, range }: TransactionsCardProps) {
+export function TransactionsCard({ data, range, startAdding = false }: TransactionsCardProps) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(EMPTY_FILTERS.query);
   const [status, setStatus] = useState<StatusFilter>(EMPTY_FILTERS.status);
   const [dropdowns, setDropdowns] = useState(NO_DROPDOWN_FILTERS);
   const [dropdownsOpen, setDropdownsOpen] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(startAdding);
   const [failed, setFailed] = useState<keyof typeof FAILURES | null>(null);
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   const [ruleResult, setRuleResult] = useState<{ status: 'created' | 'failed'; rule: Suggestion } | null>(null);
@@ -221,7 +223,8 @@ export function TransactionsCard({ data, range }: TransactionsCardProps) {
             onAdd={() => setAdding((open) => !open)}
           />
         </View>
-        {adding ? (
+        {/* It starts on the first account: not before they're here. */}
+        {adding && data.accounts.length > 0 ? (
           <View style={styles.inset}>
             <AddTransactionForm
               accounts={data.accounts}

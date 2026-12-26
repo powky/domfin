@@ -18,6 +18,9 @@ export const onPhone = DomfinEngine !== null;
 /** Whether this device backs up on its own: only iPhones and iPads so far. */
 export const hasCloud = DomfinCloud !== null;
 
+/** Whether Domfin can make backups here at all: not yet on Android. */
+export const backsUp = hasCloud || !onPhone;
+
 /** Domfin's folder in iCloud Drive, or null without an iCloud session. */
 async function cloudPlace(): Promise<BackupPlace | null> {
   if (!DomfinCloud || !(await DomfinCloud.refreshCloud())) return null;

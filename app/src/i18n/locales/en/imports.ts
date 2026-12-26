@@ -38,6 +38,7 @@ export const imports = {
       retry_one: 'Try {{count}} file again',
       retry_other: 'Try {{count}} files again',
       results: 'Last upload',
+      see: 'See your cash flow',
     },
     status: {
       added: 'Imported',

@@ -12,6 +12,8 @@ export type ButtonProps = Omit<TouchableProps, 'children' | 'surfaceStyle'> & {
   trailingIcon?: LucideIcon;
   /** `secondary`: white and bordered (default). `primary`: solid accent, for the main action of a view. */
   variant?: 'secondary' | 'primary';
+  /** `large`: taller and centered, for a page that's about one action. */
+  size?: 'default' | 'large';
   /** Renders a square, icon-only button. */
   iconOnly?: boolean;
   /** Hides the leading icon on phones to save room. */
@@ -24,6 +26,7 @@ export function Button({
   icon: Icon,
   trailingIcon: Trailing,
   variant = 'secondary',
+  size = 'default',
   iconOnly,
   hideIconOnPhone,
   disabled,
@@ -32,6 +35,7 @@ export function Button({
 }: ButtonProps) {
   const { theme, rt } = useUnistyles();
   const primary = variant === 'primary';
+  const large = size === 'large';
   // The narrowest phones drop the leading icon to save room.
   const showIcon = Icon && !(hideIconOnPhone && rt.breakpoint === 'xs');
   const iconColor = primary
@@ -52,6 +56,7 @@ export function Button({
         primary && styles.primary,
         primary && disabled && styles.primaryDisabled,
         iconOnly && styles.iconOnly,
+        large && styles.large,
       ]}
       hoverStyle={hoverStyle}
       pressedStyle={hoverStyle}
@@ -62,7 +67,7 @@ export function Button({
         </View>
       ) : null}
       {label ? (
-        <Text variant="bodyStrong" tone={labelTone} style={styles.label} numberOfLines={1}>
+        <Text variant="bodyStrong" tone={labelTone} style={[styles.label, large && styles.labelLarge]} numberOfLines={1}>
           {label}
         </Text>
       ) : null}
@@ -101,9 +106,18 @@ const styles = StyleSheet.create((theme) => ({
     paddingHorizontal: 0,
     justifyContent: 'center',
   },
+  large: {
+    height: 48,
+    justifyContent: 'center',
+    paddingHorizontal: theme.space[5],
+  },
   label: {
     flexShrink: 1,
     fontSize: { xs: theme.font.size.md, md: theme.font.size.base },
+  },
+  labelLarge: {
+    fontSize: theme.font.size.lg,
+    lineHeight: theme.font.lineHeight.lg,
   },
   // At the far end when the button is stretched, like a select's chevron in a full-width row.
   trailing: {

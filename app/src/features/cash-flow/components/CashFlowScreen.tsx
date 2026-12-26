@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
@@ -18,7 +18,8 @@ const expenseModeValues = ['group', 'category', 'merchant'] as const;
 type IncomeMode = (typeof incomeModeValues)[number];
 type ExpenseMode = (typeof expenseModeValues)[number];
 
-export function CashFlowScreen() {
+/** `first` goes before everything else, like what's left to set up. */
+export function CashFlowScreen({ first }: { first?: ReactNode }) {
   const { t } = useTranslation();
   const { preset, range, setPreset, setRange } = usePeriod('ytd');
   const { data, status, latestStatement } = useCashFlow(range);
@@ -50,8 +51,9 @@ export function CashFlowScreen() {
         />
       }
     >
+      {first}
       {empty ? (
-        <DataNotice status={status} />
+        <DataNotice status={status} movements />
       ) : (
         <>
           <WhereMoneyWentCard summary={data} />

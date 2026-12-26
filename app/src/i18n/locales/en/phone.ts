@@ -75,6 +75,20 @@ export const phone = {
       failed: "Couldn't link them. Try again.",
     },
   },
+  start: {
+    welcome: {
+      points: {
+        privacy: {
+          title: 'Your data stays on your device',
+        },
+      },
+    },
+    steps: {
+      backups: {
+        body: 'An encrypted copy in your iCloud, in case you lose your phone.',
+      },
+    },
+  },
   updates: {
     /** The engine's version: built into the app, from the same code as domfin-api. */
     api: 'Engine',

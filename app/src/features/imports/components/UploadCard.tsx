@@ -1,4 +1,6 @@
+import { Link } from 'expo-router';
 import {
+  ArrowRight,
   CircleCheck,
   CircleMinus,
   CircleX,
@@ -74,9 +76,16 @@ export function UploadCard({ queue, onChoose, onRetry, pickerUnavailable }: Uplo
           {entries.map((entry, index) => (
             <QueuedRow key={entry.id} entry={entry} divided={index > 0} />
           ))}
-          {retry > 0 ? (
+          {retry > 0 || (!running && queue.saved > 0) ? (
             <View style={styles.action}>
-              <Button icon={RotateCcw} label={t('imports.upload.retry', { count: retry })} onPress={onRetry} />
+              {!running && queue.saved > 0 ? (
+                <Link href="/cash-flow" asChild>
+                  <Button icon={ArrowRight} label={t('imports.upload.see')} />
+                </Link>
+              ) : null}
+              {retry > 0 ? (
+                <Button icon={RotateCcw} label={t('imports.upload.retry', { count: retry })} onPress={onRetry} />
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -223,6 +232,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   action: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.space[2],
   },
   error: {
     flexDirection: 'row',

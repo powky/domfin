@@ -16,23 +16,26 @@ export function AppShell({
   children,
   sidebarFooter,
   banner,
+  bare = false,
 }: {
   children: ReactNode;
   sidebarFooter?: ReactNode;
   /** What every page has to say, above it. */
   banner?: ReactNode;
+  /** Without the navigation, for a page there's nowhere to go from yet. */
+  bare?: boolean;
 }) {
   const phone = usePhoneLayout();
   return (
     <View style={styles.root}>
       <View style={styles.body}>
-        {phone ? null : <Sidebar footer={sidebarFooter} />}
+        {phone || bare ? null : <Sidebar footer={sidebarFooter} />}
         <View style={styles.content}>
           {banner}
           {children}
         </View>
       </View>
-      {phone ? <BottomTabBar /> : null}
+      {phone && !bare ? <BottomTabBar /> : null}
     </View>
   );
 }

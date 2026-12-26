@@ -3,8 +3,27 @@ import type { Translation } from '../types';
 
 export const start = {
   start: {
+    welcome: {
+      title: 'Te damos la bienvenida a Domfin',
+      lead: 'Mira a dónde va tu dinero, con todas tus cuentas en un solo lugar.',
+      points: {
+        statements: {
+          title: 'Se arma con tus estados de cuenta',
+          body: 'Domfin lee los PDF de tu banco y clasifica cada movimiento. O agrega tus cuentas a mano.',
+        },
+        flow: {
+          title: 'Todo claro, en pesos y en dólares',
+          body: 'Flujo de caja, gastos, presupuesto y préstamos, con la tasa del Banco Central.',
+        },
+        privacy: {
+          title: 'Tus datos se quedan en tu computadora',
+          body: 'Sin crear una cuenta, sin anuncios y sin conectarse con tu banco.',
+        },
+      },
+      start: 'Empezar',
+    },
     title: 'Empieza con Domfin',
-    subtitle: 'Tus cuentas, tarjetas y préstamos, claros y en un solo lugar. Tus datos se quedan contigo.',
+    subtitle: 'Elige cómo traer tus datos. Las otras formas siguen aquí para después.',
     import: {
       title: 'Importa tus estados de cuenta',
       body: 'Los PDF del Banco Popular y de Qik. Domfin los lee, clasifica cada movimiento y calcula tus saldos.',
@@ -26,6 +45,27 @@ export const start = {
       foundTitle: 'Tienes respaldos en iCloud',
       foundBody: 'Trae tus datos del más reciente y sigue donde te quedaste.',
       action: 'Restaurar un respaldo',
+    },
+    steps: {
+      title: 'Primeros pasos',
+      hide: 'Ocultar los primeros pasos',
+      done: '{{step}}: hecho',
+      movement: {
+        title: 'Agrega tu primer gasto',
+        body: 'Desde la cuenta o la tarjeta con que pagaste.',
+      },
+      backups: {
+        title: 'Activa los respaldos',
+        body: 'Una copia cifrada, por si le pasa algo a tu computadora.',
+      },
+      lock: {
+        title: 'Ponle un bloqueo a Domfin',
+        body: 'Para que solo tú puedas abrirla.',
+      },
+      budget: {
+        title: 'Elige tus gastos fijos',
+        body: 'Domfin ya buscó los pagos que se repiten: di cuáles cuentan.',
+      },
     },
   },
   demo: {

@@ -1,6 +1,6 @@
 import { Link, useRouter } from 'expo-router';
 import { FileUp, Plus } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
@@ -8,8 +8,10 @@ import { StyleSheet } from 'react-native-unistyles';
 import { PageHeader } from '@/components/PageHeader';
 import { Screen } from '@/components/Screen';
 import { Button, Card, Text } from '@/components/ui';
-import { BackupRestore, findCloudBackups, hasCloud } from '@/features/backup';
-import { setDemo } from '@/features/demo';
+import { BackupRestore } from '@/features/backup';
+
+import { useCloudBackups } from '../api/cloudBackups';
+import { useTryDemo } from '../api/tryDemo';
 
 /**
  * Where Domfin starts with no data: bring it back from a backup (on a new
@@ -21,15 +23,9 @@ export function StartScreen() {
   const router = useRouter();
   const cloud = useCloudBackups();
   const [restoring, setRestoring] = useState(false);
-  const [demo, setDemoState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const demo = useTryDemo();
 
   const open = () => router.replace('/cash-flow');
-  const tryDemo = () => {
-    setDemoState('busy');
-    setDemo(true)
-      .then(open)
-      .catch(() => setDemoState('failed'));
-  };
 
   const restore = (
     <Card title={cloud === 'found' ? t('start.restore.foundTitle') : t('start.restore.title')}>
@@ -78,29 +74,13 @@ export function StartScreen() {
       <Card title={t('start.demo.title')}>
         <Text tone="secondary">{t('start.demo.body')}</Text>
         <View style={styles.actions}>
-          <Button label={t('start.demo.action')} onPress={tryDemo} disabled={demo === 'busy'} />
+          <Button label={t('start.demo.action')} onPress={demo.start} disabled={demo.state === 'busy'} />
         </View>
-        {demo === 'failed' ? <Text tone="accent">{t('start.demo.failed')}</Text> : null}
+        {demo.state === 'failed' ? <Text tone="accent">{t('start.demo.failed')}</Text> : null}
       </Card>
       {cloud === 'found' ? null : restore}
     </Screen>
   );
-}
-
-/** Whether iCloud has backups, on an iPhone: a new one takes a few seconds to know. */
-function useCloudBackups() {
-  const [state, setState] = useState<'looking' | 'found' | 'none'>(hasCloud ? 'looking' : 'none');
-  useEffect(() => {
-    if (!hasCloud) return;
-    let active = true;
-    findCloudBackups()
-      .then((place) => active && setState(place?.hasBackups ? 'found' : 'none'))
-      .catch(() => active && setState('none'));
-    return () => {
-      active = false;
-    };
-  }, []);
-  return state;
 }
 
 const styles = StyleSheet.create((theme) => ({

@@ -67,6 +67,9 @@ export function useBackupPlaces() {
   return places;
 }
 
+/** Whether backups are on, for whoever only wants to know that. */
+export const backupsOn = () => apiGet<BackupStatus>('/backup').then((backup) => backup.configured);
+
 /** The backups in a folder. An iPhone brings the ones in iCloud first. */
 export async function listBackups(folder: string) {
   await DomfinCloud?.findBackups();

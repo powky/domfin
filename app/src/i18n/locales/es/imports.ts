@@ -38,6 +38,7 @@ export const imports = {
       notImported: 'No se importó',
       ...plural('retry', 'Reintentar {{count}} archivo', 'Reintentar {{count}} archivos'),
       results: 'Última subida',
+      see: 'Ver tu flujo de caja',
     },
     status: {
       added: 'Importado',

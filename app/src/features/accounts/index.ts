@@ -9,6 +9,7 @@ export { institutionFor } from './lib/institutions';
 export { institutionLine } from './lib/accountTypes';
 export { useAccounts, useAccount } from './api/useAccounts';
 export {
+  hasStatements,
   isAsset,
   latestStatementOf,
   refreshLiveAccounts,

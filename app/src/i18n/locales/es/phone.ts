@@ -69,6 +69,20 @@ export const phone = {
       failed: 'No se pudieron vincular. Vuelve a intentarlo.',
     },
   },
+  start: {
+    welcome: {
+      points: {
+        privacy: {
+          title: 'Tus datos se quedan en tu dispositivo',
+        },
+      },
+    },
+    steps: {
+      backups: {
+        body: 'Una copia cifrada en tu iCloud, por si pierdes el teléfono.',
+      },
+    },
+  },
   updates: {
     api: 'Motor',
   },

@@ -15,6 +15,7 @@ export const common = {
       loading: 'Cargando tus estados de cuenta…',
       offline: 'No se pudo conectar con domfin-api. ¿Está corriendo?',
       empty: 'No hay nada en este periodo. Importa tus estados de cuenta para verlo aquí.',
+      emptyByHand: 'Todavía no hay nada en este periodo. Agrega lo que gastas y lo que te entra, y sale aquí.',
       moreWays: 'Otras formas de empezar',
     },
   },

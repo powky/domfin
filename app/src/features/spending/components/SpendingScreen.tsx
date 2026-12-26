@@ -53,7 +53,7 @@ export function SpendingScreen() {
           <SpendingTrendCard summary={summary} selected={selected} />
         </>
       ) : (
-        <DataNotice status={summary.status} />
+        <DataNotice status={summary.status} movements />
       )}
     </Screen>
   );
