@@ -388,8 +388,8 @@ func isForeignKey(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "FOREIGN KEY")
 }
 
-// Accounts lists every imported account, one per currency: a card billed in
-// pesos and dollars is two.
+// Accounts lists every account, one per currency (a card billed in pesos
+// and dollars is two): the imported ones, then the ones added by hand.
 func (s *Store) Accounts(ctx context.Context) ([]ledger.Account, error) {
 	var accounts []ledger.Account
 	add := func(kind ledger.AccountKind, query string) error {
@@ -438,7 +438,14 @@ func (s *Store) Accounts(ctx context.Context) ([]ledger.Account, error) {
 		a.ID = ledger.AccountID(a.Institution, a.Kind, a.Last4, a.Currency)
 		accounts = append(accounts, a)
 	}
-	return accounts, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	added, err := s.manualAccounts(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return append(accounts, added...), nil
 }
 
 // Movements lists the movements of every account posted from one date to

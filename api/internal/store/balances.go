@@ -18,7 +18,8 @@ type AccountBalance struct {
 	Account ledger.Account
 	Balance int64
 	// AsOf is the date of the latest statement (its cut date) or history
-	// (the day it was generated).
+	// (the day it was generated); of an account added by hand, its latest
+	// balance or movement.
 	AsOf string
 	// CreditLimit of a card, from its latest statement.
 	CreditLimit int64
@@ -46,7 +47,8 @@ type balancePoint struct {
 // the last movement posted by its end, so bank accounts, whose statements
 // print the balance after each movement, are exact; cards run their
 // statement's previous balance through the movements; loans and
-// certificates print the balance after each movement too.
+// certificates print the balance after each movement too; accounts added by
+// hand start from the balances the user gave (see manualPoints).
 func (s *Store) AccountBalances(ctx context.Context, months []string) ([]AccountBalance, error) {
 	accounts, err := s.Accounts(ctx)
 	if err != nil {
@@ -56,7 +58,7 @@ func (s *Store) AccountBalances(ctx context.Context, months []string) ([]Account
 	asOf := map[string]string{}
 	limits := map[string]int64{}
 	for _, collect := range []func(context.Context, map[string][]balancePoint, map[string]string, map[string]int64) error{
-		s.bankPoints, s.cardPoints, s.loanPoints, s.certificatePoints,
+		s.bankPoints, s.cardPoints, s.loanPoints, s.certificatePoints, s.manualPoints,
 	} {
 		if err := collect(ctx, points, asOf, limits); err != nil {
 			return nil, err

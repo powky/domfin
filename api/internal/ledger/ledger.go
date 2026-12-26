@@ -51,6 +51,8 @@ type Account struct {
 	Name        string
 	Last4       string
 	Currency    string
+	// Manual marks one the user added by hand: no statement tells it.
+	Manual bool
 }
 
 // AccountID builds an account's ID from what the bank prints:

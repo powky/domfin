@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/powky/domfin/api/internal/ledger"
 	"github.com/powky/domfin/api/internal/statements"
 )
 
@@ -85,6 +86,9 @@ func (s *Store) SaveAccountStatement(ctx context.Context, st statements.AccountS
 		}
 	}
 	// What the user added by hand before this statement may be in it.
+	if err := adoptAccount(ctx, tx, st.Institution, st.Last4, st.Currency, ledger.AccountKind(kind), ledger.Savings, ledger.Checking); err != nil {
+		return "", fmt.Errorf("adopt account added by hand: %w", err)
+	}
 	if err := settleManual(ctx, tx); err != nil {
 		return "", fmt.Errorf("settle movements added by hand: %w", err)
 	}

@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/powky/domfin/api/internal/assets"
@@ -154,5 +156,52 @@ func TestAccountsIncludeAssets(t *testing.T) {
 	if a.ID != "asset:casa-de-prueba" || a.Kind != "real_estate" || a.Name != "Casa de Prueba" || a.Balance != 10_000_000 ||
 		a.Months[0].Balance != nil || *a.Months[1].Balance != 10_000_000 || *a.Months[2].Balance != 10_000_000 {
 		t.Errorf("asset = %+v %+v", a, a.Months)
+	}
+}
+
+func TestAccountsByHand(t *testing.T) {
+	handler := newHandler(t)
+	send := func(method, target, body string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(method, target, strings.NewReader(body))
+		req.RemoteAddr = "127.0.0.1:52000"
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		return rec
+	}
+	const account = `{"institution": "banreservas", "kind": "savings", "name": "Mi cuenta", "last4": "4455", "currency": "DOP",
+		"balance": 1500000, "date": "2026-10-05"}`
+	rec := send("POST", "/accounts", account)
+	var added struct{ ID string }
+	json.NewDecoder(rec.Body).Decode(&added)
+	if rec.Code != http.StatusCreated || added.ID != "banreservas:savings:4455:DOP" {
+		t.Fatalf("POST: %d %+v", rec.Code, added)
+	}
+	path := "/accounts/" + url.PathEscape(added.ID)
+	for _, c := range []struct {
+		method, target, body string
+		want                 int
+	}{
+		{"POST", "/accounts", account, http.StatusConflict},
+		{"POST", "/accounts", `{"kind": "savings"}`, http.StatusBadRequest},
+		{"POST", "/accounts", `no`, http.StatusBadRequest},
+		{"PUT", path, `{"balance": 1600000, "date": "2026-10-20"}`, http.StatusNoContent},
+		{"PUT", path, `{"balance": 1600000}`, http.StatusBadRequest},
+		{"PUT", "/accounts/otra", `{"name": "Otra"}`, http.StatusNotFound},
+		// The bank's own aren't the user's to change.
+		{"DELETE", "/accounts/popular:loan:1234:DOP", "", http.StatusNotFound},
+	} {
+		if rec := send(c.method, c.target, c.body); rec.Code != c.want {
+			t.Errorf("%s %s %s: %d, want %d", c.method, c.target, c.body, rec.Code, c.want)
+		}
+	}
+	var body response
+	json.NewDecoder(get(handler, "/accounts?from=2026-10&to=2026-10", "127.0.0.1:52000").Body).Decode(&body)
+	last := body.Accounts[len(body.Accounts)-1]
+	if !last.Manual || last.Balance != 1_600_000 || last.AsOf != "2026-10-20" || body.Accounts[0].Manual {
+		t.Errorf("accounts %+v", body.Accounts)
+	}
+	if rec := send("DELETE", path, ""); rec.Code != http.StatusNoContent {
+		t.Errorf("DELETE: %d", rec.Code)
 	}
 }

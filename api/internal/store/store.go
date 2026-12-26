@@ -16,6 +16,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
+	"github.com/powky/domfin/api/internal/ledger"
 	"github.com/powky/domfin/api/internal/statements"
 )
 
@@ -370,6 +371,33 @@ CREATE TABLE movement_marks (
 	hidden      INTEGER NOT NULL,
 	updated_at  TEXT NOT NULL
 );
+`, `
+-- Accounts the user adds by hand: at a bank whose statements Domfin doesn't
+-- read, or before the first one. id is the ledger's (ledger.AccountID): with
+-- the last 4 digits, the one its statements would give it, and the first one
+-- imported takes over (see adoptAccount). institution is a bank Domfin knows
+-- or any name. credit_limit is a card's, in cents, 0 when unknown.
+CREATE TABLE manual_accounts (
+	id           TEXT PRIMARY KEY,
+	institution  TEXT NOT NULL,
+	kind         TEXT NOT NULL,
+	last4        TEXT NOT NULL,
+	currency     TEXT NOT NULL,
+	name         TEXT NOT NULL,
+	credit_limit INTEGER NOT NULL,
+	created_at   TEXT NOT NULL
+);
+
+-- What the user says each has on a day, in cents (what's owed, on a card).
+-- The movements they add later move it: the ones dated after, or that same
+-- day with an id past last_movement, the last one there was.
+CREATE TABLE manual_balances (
+	account_id    TEXT NOT NULL REFERENCES manual_accounts (id) ON DELETE CASCADE,
+	date          TEXT NOT NULL,
+	balance       INTEGER NOT NULL,
+	last_movement INTEGER NOT NULL,
+	PRIMARY KEY (account_id, date)
+);
 `}
 
 const dateLayout = "2006-01-02"
@@ -559,6 +587,11 @@ func (s *Store) SaveStatement(ctx context.Context, st statements.Statement, issu
 		}
 	}
 	// What the user added by hand before this statement may be in it.
+	for _, section := range st.Sections {
+		if err := adoptAccount(ctx, tx, st.Institution, st.Last4, section.Currency, ledger.CreditCard); err != nil {
+			return "", fmt.Errorf("adopt account added by hand: %w", err)
+		}
+	}
 	if err := settleManual(ctx, tx); err != nil {
 		return "", fmt.Errorf("settle movements added by hand: %w", err)
 	}
