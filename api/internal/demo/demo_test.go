@@ -10,6 +10,28 @@ import (
 	"github.com/powky/domfin/api/internal/store"
 )
 
+// The data is dated back from today: in January and February it once had
+// fewer months than the loan needed.
+func TestFillAnyDay(t *testing.T) {
+	for _, now := range []time.Time{
+		time.Date(2027, 1, 1, 0, 30, 0, 0, time.UTC),
+		time.Date(2027, 1, 31, 12, 0, 0, 0, time.UTC),
+		time.Date(2027, 2, 15, 12, 0, 0, 0, time.UTC),
+		time.Date(2027, 12, 31, 23, 30, 0, 0, time.UTC),
+	} {
+		t.Run(now.Format(time.DateOnly), func(t *testing.T) {
+			db, err := store.Open(filepath.Join(t.TempDir(), "domfin.db"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			if err := Fill(context.Background(), db, now); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestFill(t *testing.T) {
 	db, err := store.Open(filepath.Join(t.TempDir(), "domfin.db"))
 	if err != nil {

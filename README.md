@@ -224,8 +224,8 @@ Para ver Domfin antes de darle tus estados:
 
 Arranca con una base aparte, llena de datos inventados (los de las
 capturas): una cuenta de nómina, una en dólares, dos tarjetas, un préstamo,
-un certificado y algunas posesiones, desde enero del año pasado, y los
-volantes de pago de este año. Usa sus
+un certificado y algunas posesiones, de los últimos dos años, y los
+volantes de pago del último. Usa sus
 propios puertos, el 8090 y el 8091, así que puede correr junto a tu Domfin.
 Tu base no se toca, y la de ejemplo se borra al salir.
 

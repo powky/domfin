@@ -1,8 +1,8 @@
 // Package demo makes up a person's finances, so Domfin can be tried (and
 // shown) without anyone's bank data: a payroll account and a dollar account,
 // two credit cards, a personal loan, a certificate, a home bought off-plan,
-// shares, a pension fund and a car, from January of last year to the last
-// month closed (or this one, near its end), and this year's pay stubs.
+// shares, a pension fund and a car, in the two years up to the last month
+// closed (or this one, near its end), and that year's pay stubs.
 package demo
 
 import (
@@ -90,6 +90,10 @@ type demo struct {
 	loanTaken      time.Time
 }
 
+// span is how many months the data covers, the same whatever day it is: what
+// is dated back from the end, like the loan, always finds its month.
+const span = 24
+
 func newDemo(now time.Time) *demo {
 	// The month in course counts once it's nearly over, so the app's current
 	// month isn't empty.
@@ -97,10 +101,9 @@ func newDemo(now time.Time) *demo {
 	if now.Day() < 28 {
 		last = last.AddDate(0, -1, 0)
 	}
-	first := time.Date(now.Year()-1, time.January, 1, 0, 0, 0, 0, time.UTC)
 	d := &demo{rnd: rand.New(rand.NewPCG(2026, 1)), bank: map[string][]bankEvent{}}
-	for m := first; !m.After(last); m = m.AddDate(0, 1, 0) {
-		d.months = append(d.months, m)
+	for n := span - 1; n >= 0; n-- {
+		d.months = append(d.months, last.AddDate(0, -n, 0))
 	}
 	return d
 }
@@ -138,7 +141,7 @@ func (d *demo) salary() {
 	}
 }
 
-// payslips are this year's pay stubs, laid out like a Dominican payroll's:
+// payslips are the last year's pay stubs, laid out like a Dominican payroll's:
 // each fortnight's salary with its deductions, and the March bonus with its
 // ISR. Their nets are the payroll credits, which are already in the ledger.
 func (d *demo) payslips() []statements.Payslip {
@@ -486,7 +489,7 @@ func (d *demo) accountStatements() []statements.AccountStatement {
 func (d *demo) certificate() statements.CertificateHistory {
 	opened := day(d.months[0], 10)
 	h := statements.CertificateHistory{Institution: "popular", Last4: cdLast4, Currency: "DOP",
-		AsOf: d.months[len(d.months)-1].AddDate(0, 1, -1), Rate: 9, Matures: opened.AddDate(2, 0, 0)}
+		AsOf: d.months[len(d.months)-1].AddDate(0, 1, -1), Rate: 9, Matures: opened.AddDate(3, 0, 0)}
 	balance := int64(20_000_000)
 	h.Movements = append(h.Movements, statements.CertificateMovement{EffectiveOn: opened, PostedOn: opened, Code: "87",
 		Description: "DEPOSITO", Amount: balance, Rate: 9, Balance: balance})
