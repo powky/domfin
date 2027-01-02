@@ -1,7 +1,8 @@
 # Domfin on the App Store, built and signed on this Mac. From app/:
 #
 #   npm run release:ios      archive → TestFlight (fastlane ios beta)
-#   fastlane ios metadata    the listing's texts (fastlane/metadata) → App Store Connect
+#   fastlane ios metadata    the listing: its texts (fastlane/metadata) and its
+#                            pictures (fastlane/screenshots) → App Store Connect
 #
 # Sending a version to review stays a click in App Store Connect. The steps
 # around these, the first time and each one, are in docs/app-store.md.
@@ -94,13 +95,14 @@ platform :ios do
     UI.success("Domfin #{version} (#{build_number}) va camino a TestFlight: Apple lo procesa en unos minutos.")
   end
 
-  desc 'Upload the texts in fastlane/metadata, without a build and without sending anything to review'
+  desc 'Upload the listing, texts and pictures, without a build and without sending anything to review'
   lane :metadata do
     upload_to_app_store(
       api_key: api_key,
       app_version: expo_config['version'],
       skip_binary_upload: true,
-      skip_screenshots: true,
+      # The ones there are replaced, so taking one away here takes it away there.
+      overwrite_screenshots: true,
       submit_for_review: false,
       run_precheck_before_submit: false,
       force: true

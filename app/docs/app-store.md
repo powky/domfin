@@ -19,9 +19,13 @@ las trae en su plantilla: las activa `enableSceneSupport`, de
    compartir) y el grupo `group.com.powky.domfin`; y el contenedor
    `iCloud.com.powky.domfin`, para los respaldos. Si publicas tu propia
    versión, cámbialos en `app.json` y en `api/internal/backup/places.go`.
-3. **La app en App Store Connect**: *Apps → + → New App*, con el
-   identificador `com.powky.domfin` (sale en la lista cuando ya está
-   registrado) y español (México) como idioma principal.
+3. **La app en App Store Connect**: acepta primero el contrato vigente en
+   *Business*, que sin eso Apple no deja crear apps. Después, *Apps → + → New
+   App*, con el identificador `com.powky.domfin` (sale en la lista cuando ya
+   está registrado) y español (México) como idioma principal. Si el nombre ya
+   lo usa otra app, lo dice ahí. Apple pregunta también si eres comerciante
+   (*trader*), por una ley europea, aunque no publiques en Europa: si dices que
+   sí, muestra allá tu dirección, tu teléfono y tu correo.
 4. **Privacidad de la app** (*App Privacy*): *Data Not Collected*. Domfin no
    recibe ningún dato; los respaldos van al iCloud del usuario.
 5. **Países** (*Pricing and Availability*): gratis, y **sin Francia**. La app
@@ -32,12 +36,20 @@ las trae en su plantilla: las activa `enableSceneSupport`, de
    subir la declaración y cambiar ese valor. Es una declaración de quien
    publica: léela en
    [Complying with encryption export regulations](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations).
-6. **Edad y contacto**: el cuestionario de edad, y el nombre, teléfono y
-   correo para la revisión (*App Review Information*), que no van en el
-   repositorio.
-7. **Capturas**: de un iPhone de 6.9 pulgadas y de un iPad de 13 (la app
-   funciona en iPad, así que Apple las pide), con los datos de ejemplo. Nunca
-   con datos reales.
+6. **Edad y contacto**: el cuestionario de edad (Domfin no tiene nada de lo
+   que pregunta), y el nombre, teléfono y correo para la revisión (*App Review
+   Information*), que no van en el repositorio.
+7. **Capturas**: ya están en `fastlane/screenshots`, en español y en inglés,
+   para el iPhone de 6.9 pulgadas y el de 6.3, con los datos de ejemplo. Nunca
+   con datos reales, ni con logos de otras marcas a la vista. Las sube el mismo
+   comando que los textos (abajo). Desde abril de 2027 Apple pide también las
+   de un iPhone Duo.
+8. **Otros aparatos**: por ahora la app es solo para iPhone (`supportsTablet`
+   en `app.json`). En un iPad se ve bien, pero al girarlo algunas tarjetas
+   quedan descuadradas; arréglalo antes de activarlo, porque Apple no deja
+   quitar el iPad en una versión siguiente, y pide sus capturas, de 13
+   pulgadas. En *Pricing and Availability*, apaga también las Mac con chip de
+   Apple y el Vision Pro: ahí no se ha probado.
 
 ## Cada versión
 
@@ -52,7 +64,8 @@ las trae en su plantilla: las activa `enableSceneSupport`, de
    Genera el proyecto de iOS, compila el motor y la app, la firma y la sube a
    TestFlight. El número de compilación sigue al último que haya allí.
 3. Pruébala desde TestFlight en un iPhone de verdad (abajo).
-4. Si cambiaron los textos de la ficha (`fastlane/metadata`), súbelos:
+4. Si cambiaron los textos o las capturas de la ficha (`fastlane/metadata` y
+   `fastlane/screenshots`), súbelos:
 
    ```bash
    fastlane ios metadata
