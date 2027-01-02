@@ -13,7 +13,7 @@ import { SpendingTrendCard } from './SpendingTrendCard';
 
 export function SpendingScreen() {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const [mode, setMode] = useState<BreakdownMode>('categories');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 

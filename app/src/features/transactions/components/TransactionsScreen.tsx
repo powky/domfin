@@ -11,7 +11,7 @@ import { TransactionsCard } from './TransactionsCard';
 /** Every transaction or, with a `status`, the ones that have it: the filter starts there, and can be changed. */
 export function TransactionsScreen({ title, status }: { title?: string; status?: StatusFilter }) {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const { data } = useTransactions();
   // "/transactions?add=1" comes from where the app asks for the first one.
   const { add } = useLocalSearchParams<{ add?: string }>();

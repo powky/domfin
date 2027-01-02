@@ -20,7 +20,7 @@ import { CreditUtilizationCard } from './CreditUtilizationCard';
 /** The accounts found in the imported statements. */
 export function AccountsScreen() {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const overview = useAccounts(range);
   const { status, accounts, latestStatement } = overview;
 

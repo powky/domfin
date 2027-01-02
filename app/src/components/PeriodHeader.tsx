@@ -9,8 +9,11 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button, Select, Text, Touchable } from '@/components/ui';
 import { i18n } from '@/i18n';
 import { formatDate } from '@/lib/dates';
+import { openingPreset } from '@/lib/openingPreset';
 import {
   formatRange,
+  LATEST_MONTH,
+  LEDGER_MONTHS,
   periodPresets,
   rangeForPreset,
   shiftRange,
@@ -47,7 +50,7 @@ export function PeriodHeader({ title, latestStatement, ...period }: PeriodHeader
 }
 
 /** State for a period picker: a preset plus the (possibly shifted) range. */
-export function usePeriod(initial: PeriodPreset = 'ytd') {
+export function usePeriod(initial: PeriodPreset = openingPreset(LEDGER_MONTHS[LATEST_MONTH])) {
   const [preset, setPresetState] = useState<PeriodPreset>(initial);
   const [range, setRange] = useState<MonthRange>(() => rangeForPreset(initial));
   const setPreset = (next: PeriodPreset) => {

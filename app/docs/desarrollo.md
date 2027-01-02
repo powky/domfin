@@ -233,8 +233,10 @@ dirección del motor y lo primero que pida al volver lo arranca otra vez
   estar al frente: iOS le toma la foto justo al salir, y JavaScript puede
   llegar tarde. En Android 13 o más nuevo, la tarjeta sale en blanco; antes no
   se puede sin bloquear también las capturas de pantalla.
-- Los periodos van de enero del año pasado al mes en curso (`LEDGER_MONTHS`
-  en `src/lib/period.ts`).
+- Los periodos van de enero de hace tres años al mes en curso (`LEDGER_MONTHS`
+  en `src/lib/period.ts`). Las pantallas abren en el año en curso o, mientras
+  tenga menos de seis meses, en los últimos seis (`openingPreset`): los estados
+  llegan después del mes que cubren, y en enero el año solo no tiene nada.
 - La tasa de cambio viene de `GET /rates/usd-dop`. Los ingresos, gastos,
   inversiones y pagos en otra moneda se suman con el valor de cada movimiento
   a la tasa del BCRD de su fecha (`amounts` del libro, `valueInDisplay`): lo

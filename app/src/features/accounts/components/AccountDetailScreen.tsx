@@ -22,7 +22,7 @@ import { syncSentence } from './SyncStatusLabel';
 
 export function AccountDetailScreen({ id }: { id: string }) {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const detail = useAccount(id, range);
 
   if (detail === undefined) return <AccountLoading />;

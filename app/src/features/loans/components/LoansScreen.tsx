@@ -12,7 +12,7 @@ import { LoansKpis } from './LoansKpis';
 
 export function LoansScreen() {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const overview = useLoans(range);
 
   return (

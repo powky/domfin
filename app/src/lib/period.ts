@@ -6,15 +6,22 @@ import { addMonths, formatDateValue, monthsBetween } from '@/lib/dates';
  */
 export type MonthRange = { start: number; end: number };
 
+/**
+ * How many whole years before this one can be seen: with only the last one, a
+ * year would go out of sight each January. domfin-api answers at most 60
+ * months at once.
+ */
+const YEARS_BACK = 3;
+
 function calendarMonths(today: Date) {
   const current = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-  const first = `${today.getFullYear() - 1}-01`;
+  const first = `${today.getFullYear() - YEARS_BACK}-01`;
   return Array.from({ length: monthsBetween(first, current) + 1 }, (_, index) => addMonths(first, index));
 }
 
 /**
- * The months screens can show, 'YYYY-MM': January of last year through this
- * month. Months without imported statements simply have no data.
+ * The months screens can show, 'YYYY-MM': January, `YEARS_BACK` years ago,
+ * through this month. Months without imported statements simply have no data.
  */
 export const LEDGER_MONTHS: readonly string[] = calendarMonths(new Date());
 

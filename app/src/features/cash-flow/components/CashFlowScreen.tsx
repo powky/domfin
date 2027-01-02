@@ -21,7 +21,7 @@ type ExpenseMode = (typeof expenseModeValues)[number];
 /** `first` goes before everything else, like what's left to set up. */
 export function CashFlowScreen({ first }: { first?: ReactNode }) {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const { data, status, latestStatement } = useCashFlow(range);
   const empty = data.income.total === 0 && data.expenses.total === 0;
   const [incomeMode, setIncomeMode] = useState<IncomeMode>('category');

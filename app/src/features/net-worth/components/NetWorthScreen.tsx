@@ -16,7 +16,7 @@ import { NetWorthKpis } from './NetWorthKpis';
 
 export function NetWorthScreen() {
   const { t } = useTranslation();
-  const { preset, range, setPreset, setRange } = usePeriod('ytd');
+  const { preset, range, setPreset, setRange } = usePeriod();
   const summary = useNetWorth(range);
   const [selected, setSelected] = useState<SelectedAccount[]>([]);
 
