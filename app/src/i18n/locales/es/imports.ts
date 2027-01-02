@@ -29,7 +29,7 @@ export const imports = {
       description:
         'Elige uno o varios PDF, o un .zip con carpetas de PDF. Domfin reconoce cada estado, revisa que cuadre y lo guarda; los que ya importaste no se duplican.',
       share: 'También puedes compartirlos con Domfin desde otra app (el correo, Archivos o WhatsApp), sueltos o en un .zip: se importan solos, varios a la vez.',
-      supported: 'Por ahora lee los estados de cuenta y de tarjeta de crédito, los historiales de préstamo y de certificado, y los volantes de pago del Banco Popular.',
+      supported: 'Por ahora lee los estados de cuenta y de tarjeta, los historiales de préstamo y de certificado, y los volantes de pago del Banco Popular, y los estados de la tarjeta Qik.',
       choose: 'Elegir PDF o .zip',
       progress: 'Importando {{current}} de {{total}}',
       waiting: 'En espera',

@@ -5,9 +5,9 @@ export const loans = {
   loans: {
     kpis: {
       totalOwed: 'Total adeudado',
-      down: 'Bajó {{amount}} en el periodo',
-      up: 'Subió {{amount}} en el periodo',
-      paid: 'Pagado en el periodo',
+      down: 'Bajó {{amount}} en el período',
+      up: 'Subió {{amount}} en el período',
+      paid: 'Pagado en el período',
       ...plural('payments', '{{count}} pago', '{{count}} pagos'),
       interestLeft: 'Intereses por pagar',
       debtFree: 'Terminas de pagar todo en {{month}}',
@@ -15,9 +15,9 @@ export const loans = {
     },
     card: {
       label: '{{name}}, {{amount}} adeudado',
-      down: 'Bajó {{amount}} en el periodo',
-      up: 'Subió {{amount}} en el periodo',
-      paid: 'Pagado en el periodo',
+      down: 'Bajó {{amount}} en el período',
+      up: 'Subió {{amount}} en el período',
+      paid: 'Pagado en el período',
       lastPayment: 'Último pago',
       asOf: 'Historial al',
       endsIn: 'Terminas en {{month}}',

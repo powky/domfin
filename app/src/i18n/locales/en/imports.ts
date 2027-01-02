@@ -28,7 +28,7 @@ export const imports = {
         "Pick one or more PDFs, or a zip of folders with PDFs. Domfin recognizes each statement, checks that it adds up and saves it; statements you already imported aren't duplicated.",
       /** Only on iOS and Android, where other apps can share files with Domfin. */
       share: 'You can also share them with Domfin from another app (your email, Files or WhatsApp), one by one or in a zip: they import on their own, several at a time.',
-      supported: 'For now it reads Banco Popular account and credit card statements, loan and certificate histories, and pay stubs.',
+      supported: 'For now it reads Banco Popular account and card statements, loan and certificate histories, and pay stubs, and Qik card statements.',
       choose: 'Choose PDFs or zips',
       progress: 'Importing {{current}} of {{total}}',
       waiting: 'Waiting',

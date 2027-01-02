@@ -93,7 +93,7 @@ export const transactions = {
     list: {
       empty: 'No se encontraron transacciones',
       allCategorized: 'Todo tiene categoría',
-      allCategorizedBody: 'Lo que Domfin no sepa clasificar en este periodo sale aquí.',
+      allCategorizedBody: 'Lo que Domfin no sepa clasificar en este período sale aquí.',
       emptyFiltered: 'Prueba con otra búsqueda o quita los filtros.',
       emptyPeriod: 'No se sincronizó nada en este período.',
       ...plural('showing', 'Mostrando {{shown}} de {{total}} transacción', 'Mostrando {{shown}} de {{total}} transacciones'),
